@@ -1,5 +1,7 @@
 package com.refood.app.ui.screens
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -43,9 +46,10 @@ val AppRed = Color(0xFFB21F1F)
 
 @Composable
 fun AboutScreen(
-    onContactClick: () -> Unit = {},
     onBackClick: () -> Unit = {}
 ) {
+    val context = LocalContext.current
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -131,7 +135,13 @@ fun AboutScreen(
             }
 
             Button(
-                onClick = onContactClick,
+                onClick = {
+                    val phoneNumber = "+51913444093"
+                    val message = "Hola, necesito soporte en la app ReFood"
+                    val url = "https://wa.me/$phoneNumber?text=${Uri.encode(message)}"
+                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                    context.startActivity(intent)
+                },
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = AppRed),
                 modifier = Modifier
@@ -170,6 +180,6 @@ private fun InfoRow(icon: androidx.compose.ui.graphics.vector.ImageVector, text:
 @Composable
 private fun AboutScreenPreview() {
     ReFoodTheme {
-        AboutScreen(onBackClick = {}, onContactClick = {})
+        AboutScreen(onBackClick = {})
     }
 }

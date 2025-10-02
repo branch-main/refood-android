@@ -22,9 +22,9 @@ import kotlinx.coroutines.delay
 fun WelcomeScreen(
     onTimeout: () -> Unit
 ) {
-    // 🔹 Efecto para esperar 3
+    // 🔹 Efecto para esperar 1.5
     LaunchedEffect(Unit) {
-        delay(3000)
+        delay(1500)
         onTimeout()
     }
 
