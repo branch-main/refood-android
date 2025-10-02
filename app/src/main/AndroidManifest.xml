@@ -12,6 +12,13 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.ReFood">
         <activity
+            android:name=".ui.screens.item_donacionn"
+            android:exported="false"
+            android:theme="@style/Theme.ReFood" />
+        <activity
+            android:name=".ui.screens.itemdonacion"
+            android:exported="false" />
+        <activity
             android:name=".MainActivity"
             android:exported="true"
             android:label="@string/app_name"
