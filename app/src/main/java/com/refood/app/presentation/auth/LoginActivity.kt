@@ -5,7 +5,8 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
-import com.refood.app.presentation.MainActivity
+import com.refood.app.R
+import com.refood.app.presentation.profile.ProfileActivity
 import com.refood.app.presentation.theme.ReFoodTheme
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -19,7 +20,12 @@ class LoginActivity : ComponentActivity() {
             ReFoodTheme {
                 LoginScreen(
                     viewModel,
-                    { startActivity(Intent(this, MainActivity::class.java)); finish() },
+                    {
+                        val intent = Intent(this, ProfileActivity::class.java)
+                        startActivity(intent)
+                        overridePendingTransition(R.anim.fade_in, R.anim.slide_out_left)
+                        finish()
+                    },
                     { startActivity(Intent(this, RegisterActivity::class.java)) }
                 )
             }

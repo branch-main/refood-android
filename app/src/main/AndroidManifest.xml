@@ -30,6 +30,14 @@
             android:exported="false"
             android:theme="@style/Theme.ReFood" />
         <activity
+            android:name=".presentation.profile.ProfileActivity"
+            android:exported="false"
+            android:theme="@style/Theme.ReFood" />
+        <activity
+            android:name=".presentation.profile.EditProfileActivity"
+            android:exported="false"
+            android:theme="@style/Theme.ReFood" />
+        <activity
             android:name=".presentation.auth.LoginActivity"
             android:exported="false"
             android:theme="@style/Theme.ReFood" />

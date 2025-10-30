@@ -53,7 +53,6 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-
 @Composable
 fun ProfileScreen(){
     Column (
@@ -128,133 +127,8 @@ fun ProfileScreen(){
                 )
 
             }
-
         }
-
-        Spacer(modifier = Modifier.padding(bottom = 20.dp))
-
-
-        Text(
-            "Tus donaciones",
-            fontSize = 20.sp,
-            fontWeight = FontWeight.Bold
-        )
-
-        Card (
-            modifier = Modifier
-                .fillMaxWidth(),
-            shape = RoundedCornerShape(12.dp),
-            elevation = CardDefaults.cardElevation(6.dp)
-        ){
-            Column (
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(12.dp)
-            ){
-                Row (
-                    modifier = Modifier
-                        .fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ){
-                    Image(
-                        painter = painterResource(id = R.drawable.logo),
-                        contentDescription = null,
-                        modifier = Modifier
-                            .size(50.dp)
-                    )
-
-                    Spacer(modifier = Modifier.width(12.dp))
-
-                    Row (
-                        modifier = Modifier
-                            .fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-
-                        ){
-                        Text("Ensalada")
-
-                        Text("5Kg")
-
-                    }
-
-
-
-
-
-
-                }
-
-
-
-                Text(
-                    "Calle Mayor 123",
-
-                    )
-            }
-
-        }
-
-        Spacer(modifier = Modifier.padding(bottom = 20.dp))
-
-
-        Card (
-            modifier = Modifier
-                .fillMaxWidth(),
-            shape = RoundedCornerShape(12.dp),
-            elevation = CardDefaults.cardElevation(6.dp)
-        ){
-            Column (
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(12.dp)
-            ){
-                Row (
-                    modifier = Modifier
-                        .fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ){
-                    Image(
-                        painter = painterResource(id = R.drawable.logo),
-                        contentDescription = null,
-                        modifier = Modifier
-                            .size(50.dp)
-                    )
-
-                    Spacer(modifier = Modifier.width(12.dp))
-
-                    Row (
-                        modifier = Modifier
-                            .fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-
-                        ){
-                        Text("Ensalada")
-
-                        Text("5Kg")
-
-                    }
-
-
-
-
-
-
-                }
-
-
-
-                Text(
-                    "Calle Mayor 123",
-
-                    )
-            }
-
-        }
-
-
     }
-
-
 }
 
 @Composable
