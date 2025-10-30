@@ -15,7 +15,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import com.refood.app.R
-import com.refood.app.ui.theme.ReFoodTheme
+import com.refood.app.presentation.theme.ReFoodTheme
 import kotlinx.coroutines.delay
 
 @Composable

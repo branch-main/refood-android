@@ -58,7 +58,7 @@ fun DonacionesScreen(donaciones: List<Donacion>) {
                     } else {
                         Text(
                             "Donaciones",
-                            fontWeight = FontWeight.Bold,
+                           fontWeight = FontWeight.Bold,
                             fontSize = 20.sp,
                             color = Color(0xFFB21F1F) // 🔹 Título en rojo institucional
                         )
