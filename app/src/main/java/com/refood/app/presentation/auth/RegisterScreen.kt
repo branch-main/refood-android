@@ -1,5 +1,6 @@
 package com.refood.app.presentation.auth
 
+import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -21,6 +22,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -38,6 +42,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.refood.app.R
 import com.refood.app.presentation.theme.LightGray
 import com.refood.app.presentation.theme.PrimaryRed
@@ -48,20 +53,70 @@ import com.refood.app.presentation.theme.White
 
 @Composable
 fun RegisterScreen(
-    firstName: String = "",
-    lastName: String = "",
-    email: String = "",
-    phone: String = "",
-    password: String = "",
-    confirmPassword: String = "",
-    onFirstNameChange: (String) -> Unit = {},
-    onLastNameChange: (String) -> Unit = {},
-    onEmailChange: (String) -> Unit = {},
-    onPhoneChange: (String) -> Unit = {},
-    onPasswordChange: (String) -> Unit = {},
-    onConfirmPasswordChange: (String) -> Unit = {},
-    onRegisterClick: () -> Unit = {},
-    onLoginClick: () -> Unit = {},
+    viewModel: RegisterViewModel = hiltViewModel(),
+    onNavigateToMain: () -> Unit,
+    onNavigateToLogin: () -> Unit
+) {
+    val context = LocalContext.current
+    var firstName by remember { mutableStateOf("") }
+    var lastName by remember { mutableStateOf("") }
+    var email by remember { mutableStateOf("") }
+    var phone by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    var confirmPassword by remember { mutableStateOf("") }
+    val state by viewModel.state.collectAsState()
+
+    LaunchedEffect(state) {
+        when (val currentState = state) {
+            is RegisterState.Success -> {
+                Toast.makeText(context, "Registro exitoso", Toast.LENGTH_SHORT).show()
+                onNavigateToMain()
+            }
+            is RegisterState.Error -> {
+                Toast.makeText(context, currentState.message, Toast.LENGTH_LONG).show()
+            }
+            else -> {}
+        }
+    }
+
+    RegisterContent(
+        firstName = firstName,
+        lastName = lastName,
+        email = email,
+        phone = phone,
+        password = password,
+        confirmPassword = confirmPassword,
+        isLoading = state is RegisterState.Loading,
+        onFirstNameChange = { firstName = it },
+        onLastNameChange = { lastName = it },
+        onEmailChange = { email = it },
+        onPhoneChange = { if (it.length <= 9) phone = it },
+        onPasswordChange = { password = it },
+        onConfirmPasswordChange = { confirmPassword = it },
+        onRegisterClick = {
+            viewModel.register(firstName, lastName, email, phone, password, confirmPassword)
+        },
+        onLoginClick = onNavigateToLogin
+    )
+}
+
+@Composable
+private fun RegisterContent(
+    firstName: String,
+    lastName: String,
+    email: String,
+    phone: String,
+    password: String,
+    confirmPassword: String,
+    isLoading: Boolean,
+    onFirstNameChange: (String) -> Unit,
+    onLastNameChange: (String) -> Unit,
+    onEmailChange: (String) -> Unit,
+    onPhoneChange: (String) -> Unit,
+    onPasswordChange: (String) -> Unit,
+    onConfirmPasswordChange: (String) -> Unit,
+    onRegisterClick: () -> Unit,
+    onLoginClick: () -> Unit
 ) {
     var passwordVisible by remember { mutableStateOf(false) }
     var confirmPasswordVisible by remember { mutableStateOf(false) }
@@ -366,7 +421,7 @@ fun RegisterScreen(
                 )
             }
         },
-        buttonText = "Registrar",
+        buttonText = if (isLoading) "Cargando..." else "Registrar",
         onButtonClick = onRegisterClick,
         footer = {
             Row(
@@ -398,6 +453,22 @@ fun RegisterScreen(
 @Composable
 private fun RegisterScreenPreview() {
     ReFoodTheme {
-        RegisterScreen()
+        RegisterContent(
+            firstName = "Juan",
+            lastName = "Pérez",
+            email = "juan@example.com",
+            phone = "987654321",
+            password = "password123",
+            confirmPassword = "password123",
+            isLoading = false,
+            onFirstNameChange = {},
+            onLastNameChange = {},
+            onEmailChange = {},
+            onPhoneChange = {},
+            onPasswordChange = {},
+            onConfirmPasswordChange = {},
+            onRegisterClick = {},
+            onLoginClick = {}
+        )
     }
 }

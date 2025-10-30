@@ -80,29 +80,58 @@ fun LoginScreen(
         }
     }
 
+    LoginContent(
+        email = email,
+        password = password,
+        passwordVisible = passwordVisible,
+        isLoading = state is LoginState.Loading,
+        onEmailChange = { email = it },
+        onPasswordChange = { password = it },
+        onPasswordVisibilityToggle = { passwordVisible = !passwordVisible },
+        onLoginClick = { viewModel.login(email, password) },
+        onRegisterClick = onNavigateToRegister,
+        onForgotPassword = {
+            Toast.makeText(context, "Funcionalidad próximamente", Toast.LENGTH_SHORT).show()
+        },
+        focusManager = focusManager
+    )
+}
+
+@Composable
+private fun LoginContent(
+    email: String,
+    password: String,
+    passwordVisible: Boolean,
+    isLoading: Boolean,
+    onEmailChange: (String) -> Unit,
+    onPasswordChange: (String) -> Unit,
+    onPasswordVisibilityToggle: () -> Unit,
+    onLoginClick: () -> Unit,
+    onRegisterClick: () -> Unit,
+    onForgotPassword: () -> Unit,
+    focusManager: FocusManager
+) {
     AuthLayout(
         title = "Bienvenido de nuevo",
         subtitle = "Ingresa tus credenciales para acceder a tu cuenta",
         fields = {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                EmailField(email, onEmailChange = { email = it }, focusManager)
+                EmailField(email, onEmailChange = onEmailChange, focusManager)
                 PasswordField(
                     password,
                     passwordVisible,
-                    onPasswordChange = { password = it },
-                    onVisibilityToggle = { passwordVisible = !passwordVisible },
-                    onDone = { viewModel.login(email, password); focusManager.clearFocus() },
+                    onPasswordChange = onPasswordChange,
+                    onVisibilityToggle = onPasswordVisibilityToggle,
+                    onDone = { onLoginClick(); focusManager.clearFocus() },
                     focusManager
                 )
-                ForgotPasswordText {
-                    Toast.makeText(context, "Funcionalidad próximamente", Toast.LENGTH_SHORT).show()
-                }
+                ForgotPasswordText(onClick = onForgotPassword)
             }
         },
-        buttonText = if (state is LoginState.Loading) "Cargando..." else "Iniciar sesión",
-        onButtonClick = { viewModel.login(email, password) },
+        buttonText = if (isLoading) "Cargando..." else "Iniciar sesión",
+        onButtonClick = onLoginClick,
         footer = {
-            RegisterFooter { onNavigateToRegister() }
+            RegisterFooter(onRegisterClick = onRegisterClick)
         }
     )
 }
@@ -162,7 +191,7 @@ private fun ForgotPasswordText(onClick: () -> Unit) {
     Text(
         text = "Olvidaste tu contraseña?",
         color = PrimaryRed,
-//        modifier = Modifier.align(Alignment.End).clickable { onClick() }
+        modifier = Modifier.clickable { onClick() }
     )
 }
 
@@ -182,10 +211,20 @@ private fun RegisterFooter(onRegisterClick: () -> Unit) {
 @Preview(showBackground = true)
 @Composable
 private fun LoginScreenPreview() {
+    val focusManager = LocalFocusManager.current
     ReFoodTheme {
-        LoginScreen(
-            onNavigateToMain = {},
-            onNavigateToRegister = {},
+        LoginContent(
+            email = "usuario@example.com",
+            password = "password123",
+            passwordVisible = false,
+            isLoading = false,
+            onEmailChange = {},
+            onPasswordChange = {},
+            onPasswordVisibilityToggle = {},
+            onLoginClick = {},
+            onRegisterClick = {},
+            onForgotPassword = {},
+            focusManager = focusManager
         )
     }
 }
