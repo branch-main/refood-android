@@ -6,5 +6,5 @@ data class User(
     val lastName: String,
     val email: String,
     val phone: String,
-    val avatar: String?,
+    val image: String?,
 )

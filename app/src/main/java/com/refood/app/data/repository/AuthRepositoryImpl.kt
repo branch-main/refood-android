@@ -12,7 +12,7 @@ class AuthRepositoryImpl @Inject constructor(
 
     override suspend fun login(email: String, password: String): String {
         val response = api.login(
-            LoginRequest(username = email, password = password)
+            LoginRequest(email, password)
         )
         return response.token
     }
@@ -26,11 +26,12 @@ class AuthRepositoryImpl @Inject constructor(
     ): String {
         val response = api.register(
             RegisterRequest(
-                email = email,
-                password = password,
-                firstName = firstName,
-                lastName = lastName,
-                phone = phone
+                email,
+                password,
+                "consumer",
+                firstName,
+                lastName,
+                phone
             )
         )
         return response.token
