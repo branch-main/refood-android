@@ -42,6 +42,7 @@ import com.refood.app.R
 import com.refood.app.domain.model.MenuCategory
 import com.refood.app.domain.model.MenuItem
 import com.refood.app.domain.model.Restaurant
+import com.refood.app.presentation.components.RestaurantDetailSkeleton
 import com.refood.app.presentation.theme.*
 
 @Composable
@@ -60,12 +61,7 @@ fun RestaurantDetailScreenWithViewModel(
     }
     
     if (uiState.isLoading) {
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center
-        ) {
-            CircularProgressIndicator(color = PrimaryRed)
-        }
+        RestaurantDetailSkeleton()
         return
     }
     

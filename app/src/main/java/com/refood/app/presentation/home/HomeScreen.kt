@@ -49,6 +49,7 @@ import com.refood.app.data.mock.MockData
 import com.refood.app.domain.model.Category
 import com.refood.app.domain.model.Restaurant
 import com.refood.app.presentation.theme.*
+import com.refood.app.presentation.components.HomeScreenSkeleton
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.compose.material3.CircularProgressIndicator
 
@@ -71,11 +72,24 @@ fun HomeScreen(
     }
     
     if (uiState.isLoading) {
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center
-        ) {
-            CircularProgressIndicator(color = PrimaryRed)
+        Scaffold(
+            containerColor = OffWhite,
+            topBar = {
+                PersistentSearchBar(
+                    onSearchClick = onSearchClick,
+                    onNotificationsClick = onNotificationsClick,
+                    onProfileClick = onProfileClick,
+                    showShadow = false
+                )
+            },
+            bottomBar = {
+                BottomNavBar(
+                    selectedTab = selectedTab,
+                    onTabSelected = { selectedTab = it }
+                )
+            }
+        ) { padding ->
+            HomeScreenSkeleton(modifier = Modifier.padding(padding))
         }
         return
     }
