@@ -49,5 +49,9 @@
             android:name=".presentation.auth.RegisterActivity"
             android:exported="false"
             android:theme="@style/Theme.ReFood" />
+        <activity
+            android:name=".presentation.home.HomeActivity"
+            android:exported="false"
+            android:theme="@style/Theme.ReFood" />
     </application>
 </manifest>

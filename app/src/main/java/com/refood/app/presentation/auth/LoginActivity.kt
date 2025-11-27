@@ -6,7 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import com.refood.app.R
-import com.refood.app.presentation.profile.ProfileActivity
+import com.refood.app.presentation.home.HomeActivity
 import com.refood.app.presentation.theme.ReFoodTheme
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -21,7 +21,7 @@ class LoginActivity : ComponentActivity() {
                 LoginScreen(
                     viewModel,
                     {
-                        val intent = Intent(this, ProfileActivity::class.java)
+                        val intent = Intent(this, HomeActivity::class.java)
                         startActivity(intent)
                         overridePendingTransition(R.anim.fade_in, R.anim.slide_out_left)
                         finish()

@@ -8,12 +8,12 @@ data class UserDto(
     val firstName: String,
     @SerializedName("last_name")
     val lastName: String,
-    @SerializedName("user_type")
-    val userType: String,
+    val role: String,
     val email: String,
     val phone: String,
-    @SerializedName("profile_image")
     val image: String?,
     @SerializedName("created_at")
-    val createdAt: String
+    val createdAt: String,
+    @SerializedName("updated_at")
+    val updatedAt: String
 )

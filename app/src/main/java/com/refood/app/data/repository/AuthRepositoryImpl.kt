@@ -4,6 +4,7 @@ import com.refood.app.data.remote.api.AuthApiService
 import com.refood.app.data.remote.request.LoginRequest
 import com.refood.app.data.remote.request.RegisterRequest
 import com.refood.app.domain.repository.AuthRepository
+import kotlinx.coroutines.delay
 import javax.inject.Inject
 
 class AuthRepositoryImpl @Inject constructor(
@@ -11,10 +12,16 @@ class AuthRepositoryImpl @Inject constructor(
 ) : AuthRepository {
 
     override suspend fun login(email: String, password: String): String {
-        val response = api.login(
-            LoginRequest(email, password)
-        )
-        return response.token
+        // Mock login - simulate network delay
+        delay(1000)
+        if (email == "test@test.com" && password == "password") {
+            return "mock_token_12345"
+        }
+        // For demo purposes, accept any valid-looking email/password
+        if (email.contains("@") && password.length >= 6) {
+            return "mock_token_${System.currentTimeMillis()}"
+        }
+        throw Exception("Credenciales inválidas")
     }
 
     override suspend fun register(
@@ -24,20 +31,13 @@ class AuthRepositoryImpl @Inject constructor(
         phone: String,
         password: String
     ): String {
-        val response = api.register(
-            RegisterRequest(
-                email,
-                password,
-                "consumer",
-                firstName,
-                lastName,
-                phone
-            )
-        )
-        return response.token
+        // Mock register - simulate network delay
+        delay(1000)
+        return "mock_token_${System.currentTimeMillis()}"
     }
 
     override suspend fun logout() {
-        api.logout("TEST")
+        // Mock logout
+        delay(500)
     }
 }
