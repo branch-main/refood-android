@@ -1,9 +1,14 @@
 package com.refood.app.di
 
+import com.refood.app.BuildConfig
 import com.refood.app.data.repository.AuthRepositoryImpl
+import com.refood.app.data.repository.MockRestaurantRepository
+import com.refood.app.data.repository.RestaurantRepositoryImpl
 import com.refood.app.domain.repository.AuthRepository
+import com.refood.app.domain.repository.RestaurantRepository
 import dagger.Binds
 import dagger.Module
+import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
@@ -17,4 +22,19 @@ abstract class RepositoryModule {
     abstract fun bindAuthRepository(
         impl: AuthRepositoryImpl
     ): AuthRepository
+    
+    companion object {
+        @Provides
+        @Singleton
+        fun provideRestaurantRepository(
+            realRepository: RestaurantRepositoryImpl,
+            mockRepository: MockRestaurantRepository
+        ): RestaurantRepository {
+            return if (BuildConfig.USE_MOCK_DATA) {
+                mockRepository
+            } else {
+                realRepository
+            }
+        }
+    }
 }

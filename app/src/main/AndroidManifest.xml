@@ -53,5 +53,9 @@
             android:name=".presentation.home.HomeActivity"
             android:exported="false"
             android:theme="@style/Theme.ReFood" />
+        <activity
+            android:name=".presentation.restaurant.RestaurantDetailActivity"
+            android:exported="false"
+            android:theme="@style/Theme.ReFood" />
     </application>
 </manifest>

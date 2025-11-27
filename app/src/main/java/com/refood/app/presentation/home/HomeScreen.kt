@@ -36,33 +36,70 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
+import coil.request.ImageRequest
 import com.refood.app.R
 import com.refood.app.data.mock.MockData
 import com.refood.app.domain.model.Category
 import com.refood.app.domain.model.Restaurant
 import com.refood.app.presentation.theme.*
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.compose.material3.CircularProgressIndicator
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
+    viewModel: HomeViewModel = hiltViewModel(),
     onRestaurantClick: (Restaurant) -> Unit = {},
     onSearchClick: () -> Unit = {},
     onNotificationsClick: () -> Unit = {},
     onProfileClick: () -> Unit = {}
 ) {
+    val uiState by viewModel.uiState.collectAsState()
     var selectedTab by remember { mutableIntStateOf(0) }
     val categories = MockData.categories
-    val featuredRestaurants = MockData.featuredRestaurants
-    val nearbyRestaurants = MockData.nearbyRestaurants
     
     val lazyListState = rememberLazyListState()
     val isScrolled by remember {
         derivedStateOf { lazyListState.firstVisibleItemIndex > 0 || lazyListState.firstVisibleItemScrollOffset > 0 }
+    }
+    
+    if (uiState.isLoading) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            CircularProgressIndicator(color = PrimaryRed)
+        }
+        return
+    }
+    
+    if (uiState.error != null) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    text = uiState.error ?: "Error",
+                    color = TextMedium
+                )
+                Spacer(Modifier.height(16.dp))
+                Button(
+                    onClick = { viewModel.retry() },
+                    colors = ButtonDefaults.buttonColors(containerColor = PrimaryRed)
+                ) {
+                    Text("Reintentar")
+                }
+            }
+        }
+        return
     }
 
     Scaffold(
@@ -95,7 +132,7 @@ fun HomeScreen(
             }
 
             // Featured/Offers Section
-            if (featuredRestaurants.isNotEmpty()) {
+            if (uiState.featuredRestaurants.isNotEmpty()) {
                 item {
                     SectionTitle(
                         title = "🔥 Ofertas especiales",
@@ -104,7 +141,7 @@ fun HomeScreen(
                 }
                 item {
                     FeaturedRestaurantsRow(
-                        restaurants = featuredRestaurants,
+                        restaurants = uiState.featuredRestaurants,
                         onRestaurantClick = onRestaurantClick
                     )
                 }
@@ -118,7 +155,7 @@ fun HomeScreen(
                 )
             }
 
-            items(nearbyRestaurants) { restaurant ->
+            items(uiState.restaurants) { restaurant ->
                 RestaurantCard(
                     restaurant = restaurant,
                     onClick = { onRestaurantClick(restaurant) },
@@ -137,7 +174,7 @@ private fun PersistentSearchBar(
     showShadow: Boolean
 ) {
     val shadowElevation by animateDpAsState(
-        targetValue = if (showShadow) 12.dp else 0.dp,
+        targetValue = if (showShadow) 4.dp else 0.dp,
         animationSpec = tween(durationMillis = 300),
         label = "shadow"
     )
@@ -150,7 +187,7 @@ private fun PersistentSearchBar(
         Surface(
             color = OffWhite,
             shadowElevation = shadowElevation,
-            shape = RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp),
+            shape = RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp),
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(
@@ -241,8 +278,7 @@ private fun SearchBar(
             .height(46.dp)
             .clickable { onClick() },
         shape = RoundedCornerShape(50),
-        color = White,
-        shadowElevation = 2.dp
+        color = White
     ) {
         Row(
             modifier = Modifier
@@ -367,11 +403,16 @@ private fun FeaturedRestaurantCard(
                 .aspectRatio(16f / 9f)
                 .clip(RoundedCornerShape(12.dp))
         ) {
-            Image(
-                painter = painterResource(R.drawable.comidaaa),
+            AsyncImage(
+                model = ImageRequest.Builder(LocalContext.current)
+                    .data(restaurant.banner ?: R.drawable.comidaaa)
+                    .crossfade(true)
+                    .build(),
                 contentDescription = null,
                 modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Crop
+                contentScale = ContentScale.Crop,
+                placeholder = painterResource(R.drawable.comidaaa),
+                error = painterResource(R.drawable.comidaaa)
             )
             // Discount badge
             if (restaurant.bestDiscount > 0) {
@@ -468,11 +509,16 @@ private fun RestaurantCard(
                 .aspectRatio(16f / 9f)
                 .clip(RoundedCornerShape(12.dp))
         ) {
-            Image(
-                painter = painterResource(R.drawable.comidaaa),
+            AsyncImage(
+                model = ImageRequest.Builder(LocalContext.current)
+                    .data(restaurant.banner ?: R.drawable.comidaaa)
+                    .crossfade(true)
+                    .build(),
                 contentDescription = null,
                 modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Crop
+                contentScale = ContentScale.Crop,
+                placeholder = painterResource(R.drawable.comidaaa),
+                error = painterResource(R.drawable.comidaaa)
             )
             if (!restaurant.isOpen) {
                 Box(
@@ -573,8 +619,8 @@ private fun BottomNavBar(
 ) {
     Surface(
         color = White,
-        shadowElevation = 16.dp,
-        shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
+        shadowElevation = 4.dp,
+        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
