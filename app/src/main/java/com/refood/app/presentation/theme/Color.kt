@@ -2,20 +2,26 @@ package com.refood.app.presentation.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Minimal Professional Palette
-val PrimaryRed = Color(0xFFB21F1F)
-val PrimaryRedLight = Color(0xFFE63946)
+// Primary Brand Colors
+val PrimaryRed = Color(0xFFFB2C36)
+val PrimaryRedLight = Color(0xFFFF5A5F)
+val PrimaryRedDark = Color(0xFFD91A24)
 val AccentCoral = Color(0xFFFF6B6B)
 
-// Ultra-minimal Neutrals
+// Neutrals
 val White = Color(0xFFFFFFFF)
-val OffWhite = Color(0xFFF5F5F5)
+val OffWhite = Color(0xFFF8F8F8)
 val LightGray = Color(0xFFF0F0F0)
-val MediumGray = Color(0xFFE8E8E8)
-val TextDark = Color(0xFF1F1F1F)
-val TextMedium = Color(0xFF6B6B6B)
-val TextLight = Color(0xFF9E9E9E)
+val MediumGray = Color(0xFFE0E0E0)
+val DarkGray = Color(0xFF2D2D2D)
 
-// Subtle Status
-val Success = Color(0xFF10B981)
+// Text Colors
+val TextDark = Color(0xFF1A1A1A)
+val TextMedium = Color(0xFF666666)
+val TextLight = Color(0xFF999999)
+
+// Status Colors
+val Success = Color(0xFF22C55E)
+val SuccessLight = Color(0xFFDCFCE7)
+val Warning = Color(0xFFF59E0B)
 val Error = Color(0xFFEF4444)

@@ -1,7 +1,18 @@
 package com.refood.app.domain.repository
 
+import com.refood.app.domain.model.User
+import kotlinx.coroutines.flow.Flow
+
+data class AuthResult(
+    val token: String,
+    val user: User
+)
+
 interface AuthRepository {
-    suspend fun login(email: String, password: String): String
+    val isLoggedIn: Flow<Boolean>
+    val currentUser: Flow<User?>
+    
+    suspend fun login(email: String, password: String): Result<AuthResult>
 
     suspend fun register(
         firstName: String,
@@ -9,7 +20,9 @@ interface AuthRepository {
         email: String,
         phone: String,
         password: String
-    ): String
+    ): Result<AuthResult>
 
     suspend fun logout()
+    
+    suspend fun getToken(): String?
 }

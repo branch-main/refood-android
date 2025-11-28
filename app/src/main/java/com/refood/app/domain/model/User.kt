@@ -7,4 +7,5 @@ data class User(
     val email: String,
     val phone: String,
     val image: String?,
+    val role: String = ""
 )

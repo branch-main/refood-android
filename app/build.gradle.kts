@@ -83,6 +83,9 @@ dependencies {
     // Coil for image loading
     implementation(libs.coil.compose)
     
+    // DataStore for preferences
+    implementation(libs.datastore.preferences)
+    
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

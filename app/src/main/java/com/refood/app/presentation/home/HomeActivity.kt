@@ -7,19 +7,30 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import com.refood.app.domain.repository.CartRepository
+import com.refood.app.presentation.cart.CartActivity
 import com.refood.app.presentation.restaurant.RestaurantDetailActivity
 import com.refood.app.presentation.theme.OffWhite
 import com.refood.app.presentation.theme.ReFoodTheme
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class HomeActivity : ComponentActivity() {
+    
+    @Inject
+    lateinit var cartRepository: CartRepository
+    
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             ReFoodTheme {
+                val cart by cartRepository.cartFlow.collectAsState(initial = com.refood.app.domain.model.Cart())
+                
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = OffWhite
@@ -41,7 +52,13 @@ class HomeActivity : ComponentActivity() {
                         },
                         onProfileClick = {
                             // TODO: Navigate to profile
-                        }
+                        },
+                        onCartClick = {
+                            startActivity(Intent(this, CartActivity::class.java))
+                            @Suppress("DEPRECATION")
+                            overridePendingTransition(android.R.anim.slide_in_left, android.R.anim.fade_out)
+                        },
+                        cartItemCount = cart.itemCount
                     )
                 }
             }

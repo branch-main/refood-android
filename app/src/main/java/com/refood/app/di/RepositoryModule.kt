@@ -2,9 +2,11 @@ package com.refood.app.di
 
 import com.refood.app.BuildConfig
 import com.refood.app.data.repository.AuthRepositoryImpl
+import com.refood.app.data.repository.CartRepositoryImpl
 import com.refood.app.data.repository.MockRestaurantRepository
 import com.refood.app.data.repository.RestaurantRepositoryImpl
 import com.refood.app.domain.repository.AuthRepository
+import com.refood.app.domain.repository.CartRepository
 import com.refood.app.domain.repository.RestaurantRepository
 import dagger.Binds
 import dagger.Module
@@ -22,6 +24,12 @@ abstract class RepositoryModule {
     abstract fun bindAuthRepository(
         impl: AuthRepositoryImpl
     ): AuthRepository
+    
+    @Binds
+    @Singleton
+    abstract fun bindCartRepository(
+        impl: CartRepositoryImpl
+    ): CartRepository
     
     companion object {
         @Provides

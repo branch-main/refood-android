@@ -24,6 +24,11 @@ interface RestaurantApiService {
         @Query("restaurant_id") restaurantId: Int
     ): List<MenuItemDto>
     
+    @GET("menu/{id}/")
+    suspend fun getMenuItem(
+        @Path("id") id: Int
+    ): MenuItemDto
+    
     @GET("menu/categories/")
     suspend fun getMenuCategories(
         @Query("restaurant_id") restaurantId: Int

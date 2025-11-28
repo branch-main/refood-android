@@ -1,14 +1,22 @@
 package com.refood.app.presentation.profile
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.refood.app.domain.model.User
+import com.refood.app.domain.repository.AuthRepository
+import com.refood.app.domain.usecase.auth.LogoutUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class ProfileViewModel @Inject constructor() : ViewModel() {
+class ProfileViewModel @Inject constructor(
+    private val authRepository: AuthRepository,
+    private val logoutUseCase: LogoutUseCase
+) : ViewModel() {
 
     private val _state = MutableStateFlow<ProfileState>(ProfileState.Loading)
     val state: StateFlow<ProfileState> = _state.asStateFlow()
@@ -18,25 +26,36 @@ class ProfileViewModel @Inject constructor() : ViewModel() {
     }
 
     private fun loadProfile() {
-        _state.value = ProfileState.Success(
-            ProfileData(
-                name = "Usuario 1",
-                email = "usuario@mail.com",
-                phone = "+51 900 123 456",
-                foodSavedKg = 25,
-                profileImageUrl = null
-            )
-        )
+        viewModelScope.launch {
+            authRepository.currentUser.collect { user ->
+                if (user != null) {
+                    _state.value = ProfileState.Success(
+                        ProfileData(
+                            name = "${user.firstName} ${user.lastName}",
+                            email = user.email,
+                            phone = user.phone,
+                            foodSavedKg = 25, // TODO: Get from API
+                            profileImageUrl = user.image
+                        )
+                    )
+                } else {
+                    _state.value = ProfileState.LoggedOut
+                }
+            }
+        }
     }
 
     fun logout() {
-        _state.value = ProfileState.Initial
+        viewModelScope.launch {
+            logoutUseCase()
+            _state.value = ProfileState.LoggedOut
+        }
     }
 }
 
 sealed class ProfileState {
-    object Initial : ProfileState()
     object Loading : ProfileState()
+    object LoggedOut : ProfileState()
     data class Success(val profile: ProfileData) : ProfileState()
     data class Error(val message: String) : ProfileState()
 }

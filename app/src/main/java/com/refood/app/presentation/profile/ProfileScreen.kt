@@ -53,8 +53,14 @@ fun ProfileScreen(
             ProfileContent(
                 profile = currentState.profile,
                 onEditProfile = onEditProfile,
-                onLogout = onLogout
+                onLogout = { 
+                    viewModel.logout()
+                    onLogout()
+                }
             )
+        }
+        is ProfileState.LoggedOut -> {
+            onLogout()
         }
         is ProfileState.Error -> {
             Box(
@@ -68,7 +74,6 @@ fun ProfileScreen(
                 )
             }
         }
-        else -> {}
     }
 }
 

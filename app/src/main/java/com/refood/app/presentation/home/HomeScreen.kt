@@ -50,6 +50,7 @@ import com.refood.app.domain.model.Category
 import com.refood.app.domain.model.Restaurant
 import com.refood.app.presentation.theme.*
 import com.refood.app.presentation.components.HomeScreenSkeleton
+import com.refood.app.presentation.components.ShimmerAsyncImage
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.compose.material3.CircularProgressIndicator
 
@@ -60,7 +61,9 @@ fun HomeScreen(
     onRestaurantClick: (Restaurant) -> Unit = {},
     onSearchClick: () -> Unit = {},
     onNotificationsClick: () -> Unit = {},
-    onProfileClick: () -> Unit = {}
+    onProfileClick: () -> Unit = {},
+    onCartClick: () -> Unit = {},
+    cartItemCount: Int = 0
 ) {
     val uiState by viewModel.uiState.collectAsState()
     var selectedTab by remember { mutableIntStateOf(0) }
@@ -85,7 +88,11 @@ fun HomeScreen(
             bottomBar = {
                 BottomNavBar(
                     selectedTab = selectedTab,
-                    onTabSelected = { selectedTab = it }
+                    onTabSelected = { tab ->
+                        selectedTab = tab
+                        if (tab == 1) onCartClick()
+                    },
+                    cartBadgeCount = cartItemCount
                 )
             }
         ) { padding ->
@@ -129,7 +136,11 @@ fun HomeScreen(
         bottomBar = {
             BottomNavBar(
                 selectedTab = selectedTab,
-                onTabSelected = { selectedTab = it }
+                onTabSelected = { tab ->
+                    selectedTab = tab
+                    if (tab == 1) onCartClick()
+                },
+                cartBadgeCount = cartItemCount
             )
         }
     ) { padding ->
@@ -417,15 +428,11 @@ private fun FeaturedRestaurantCard(
                 .aspectRatio(16f / 9f)
                 .clip(RoundedCornerShape(12.dp))
         ) {
-            AsyncImage(
-                model = ImageRequest.Builder(LocalContext.current)
-                    .data(restaurant.banner ?: R.drawable.comidaaa)
-                    .crossfade(true)
-                    .build(),
+            ShimmerAsyncImage(
+                imageUrl = restaurant.banner ?: R.drawable.comidaaa,
                 contentDescription = null,
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop,
-                placeholder = painterResource(R.drawable.comidaaa),
                 error = painterResource(R.drawable.comidaaa)
             )
             // Discount badge
@@ -523,15 +530,11 @@ private fun RestaurantCard(
                 .aspectRatio(16f / 9f)
                 .clip(RoundedCornerShape(12.dp))
         ) {
-            AsyncImage(
-                model = ImageRequest.Builder(LocalContext.current)
-                    .data(restaurant.banner ?: R.drawable.comidaaa)
-                    .crossfade(true)
-                    .build(),
+            ShimmerAsyncImage(
+                imageUrl = restaurant.banner ?: R.drawable.comidaaa,
                 contentDescription = null,
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop,
-                placeholder = painterResource(R.drawable.comidaaa),
                 error = painterResource(R.drawable.comidaaa)
             )
             if (!restaurant.isOpen) {
@@ -629,7 +632,8 @@ private fun RestaurantCard(
 @Composable
 private fun BottomNavBar(
     selectedTab: Int,
-    onTabSelected: (Int) -> Unit
+    onTabSelected: (Int) -> Unit,
+    cartBadgeCount: Int = 0
 ) {
     Surface(
         color = White,
@@ -657,7 +661,7 @@ private fun BottomNavBar(
                 onClick = { onTabSelected(1) },
                 icon = if (selectedTab == 1) Icons.Filled.ShoppingCart else Icons.Outlined.ShoppingCart,
                 label = "Carrito",
-                badgeCount = 2
+                badgeCount = if (cartBadgeCount > 0) cartBadgeCount else null
             )
             NavBarItem(
                 selected = selectedTab == 2,

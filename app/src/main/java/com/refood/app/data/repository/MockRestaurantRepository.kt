@@ -30,6 +30,16 @@ class MockRestaurantRepository @Inject constructor() : RestaurantRepository {
         return Result.success(MockData.getMenuForRestaurant(restaurantId))
     }
     
+    override suspend fun getMenuItem(id: Int): Result<MenuItem> {
+        delay(300)
+        val menuItem = MockData.getMenuItem(id)
+        return if (menuItem != null) {
+            Result.success(menuItem)
+        } else {
+            Result.failure(Exception("Menu item not found"))
+        }
+    }
+    
     override suspend fun getMenuCategories(restaurantId: Int): Result<List<MenuCategory>> {
         delay(300)
         return Result.success(MockData.getCategoriesForRestaurant(restaurantId))

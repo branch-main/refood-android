@@ -2,11 +2,11 @@ package com.refood.app.presentation.auth
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.refood.app.domain.model.User
 import com.refood.app.domain.usecase.auth.RegisterUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -55,21 +55,26 @@ class RegisterViewModel @Inject constructor(
         viewModelScope.launch {
             _state.value = RegisterState.Loading
 
-            try {
-                val token = registerUseCase(firstName, lastName, email, phone, password)
-                _state.value = RegisterState.Success(token)
-            } catch (e: Exception) {
-                _state.value = RegisterState.Error(
-                    e.message ?: "Error al registrar usuario"
-                )
-            }
+            registerUseCase(firstName, lastName, email, phone, password)
+                .onSuccess { result ->
+                    _state.value = RegisterState.Success(result.user)
+                }
+                .onFailure { error ->
+                    _state.value = RegisterState.Error(
+                        error.message ?: "Error al registrar usuario"
+                    )
+                }
         }
+    }
+    
+    fun resetState() {
+        _state.value = RegisterState.Initial
     }
 }
 
 sealed class RegisterState {
     object Initial : RegisterState()
     object Loading : RegisterState()
-    data class Success(val token: String) : RegisterState()
+    data class Success(val user: User) : RegisterState()
     data class Error(val message: String) : RegisterState()
 }

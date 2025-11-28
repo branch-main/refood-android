@@ -1,5 +1,6 @@
 package com.refood.app.presentation.restaurant
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -21,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.SavedStateHandle
+import com.refood.app.presentation.menuitem.MenuItemDetailActivity
 import com.refood.app.presentation.theme.OffWhite
 import com.refood.app.presentation.theme.PrimaryRed
 import com.refood.app.presentation.theme.ReFoodTheme
@@ -29,6 +31,8 @@ import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
 class RestaurantDetailActivity : ComponentActivity() {
+    
+    private val viewModel: RestaurantDetailViewModel by viewModels()
     
     companion object {
         const val EXTRA_RESTAURANT_ID = "restaurant_id"
@@ -45,6 +49,8 @@ class RestaurantDetailActivity : ComponentActivity() {
         
         setContent {
             ReFoodTheme {
+                val uiState by viewModel.uiState.collectAsState()
+                
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = OffWhite
@@ -60,7 +66,14 @@ class RestaurantDetailActivity : ComponentActivity() {
                             // TODO: Navigate to search within restaurant
                         },
                         onMenuItemClick = { menuItem ->
-                            // TODO: Navigate to menu item detail
+                            val intent = Intent(this, MenuItemDetailActivity::class.java).apply {
+                                putExtra(MenuItemDetailActivity.EXTRA_MENU_ITEM_ID, menuItem.id)
+                                putExtra(MenuItemDetailActivity.EXTRA_RESTAURANT_ID, restaurantId)
+                                putExtra(MenuItemDetailActivity.EXTRA_RESTAURANT_NAME, uiState.restaurant?.name ?: "")
+                            }
+                            startActivity(intent)
+                            @Suppress("DEPRECATION")
+                            overridePendingTransition(android.R.anim.slide_in_left, android.R.anim.fade_out)
                         }
                     )
                 }

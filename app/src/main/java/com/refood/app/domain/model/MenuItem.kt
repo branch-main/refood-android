@@ -9,7 +9,8 @@ data class MenuItem(
     val price: Double,
     val discountedPrice: Double?,
     val image: String?,
-    val isAvailable: Boolean
+    val isAvailable: Boolean,
+    val options: List<MenuOption> = emptyList()
 )
 
 data class MenuCategory(
@@ -17,4 +18,20 @@ data class MenuCategory(
     val restaurantId: Int,
     val name: String,
     val displayOrder: Int
+)
+
+data class MenuOption(
+    val id: Int,
+    val name: String,
+    val minChoices: Int,
+    val maxChoices: Int,
+    val isRequired: Boolean,
+    val choices: List<MenuChoice>
+)
+
+data class MenuChoice(
+    val id: Int,
+    val name: String,
+    val price: Double,
+    val isAvailable: Boolean
 )

@@ -39,6 +39,15 @@ class RestaurantRepositoryImpl @Inject constructor(
         }
     }
     
+    override suspend fun getMenuItem(id: Int): Result<MenuItem> {
+        return try {
+            val response = apiService.getMenuItem(id)
+            Result.success(response.toDomain())
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+    
     override suspend fun getMenuCategories(restaurantId: Int): Result<List<MenuCategory>> {
         return try {
             val response = apiService.getMenuCategories(restaurantId)

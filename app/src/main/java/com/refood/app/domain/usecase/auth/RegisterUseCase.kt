@@ -1,6 +1,7 @@
 package com.refood.app.domain.usecase.auth
 
 import com.refood.app.domain.repository.AuthRepository
+import com.refood.app.domain.repository.AuthResult
 import javax.inject.Inject
 
 class RegisterUseCase @Inject constructor(
@@ -12,7 +13,7 @@ class RegisterUseCase @Inject constructor(
         email: String,
         phone: String,
         password: String
-    ): String {
+    ): Result<AuthResult> {
         return authRepository.register(
             firstName,
             lastName,

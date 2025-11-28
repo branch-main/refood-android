@@ -43,6 +43,7 @@ import com.refood.app.domain.model.MenuCategory
 import com.refood.app.domain.model.MenuItem
 import com.refood.app.domain.model.Restaurant
 import com.refood.app.presentation.components.RestaurantDetailSkeleton
+import com.refood.app.presentation.components.ShimmerAsyncImage
 import com.refood.app.presentation.theme.*
 
 @Composable
@@ -207,28 +208,13 @@ private fun RestaurantBanner(
             .height(280.dp)
     ) {
         // Banner Image
-        if (restaurant.banner != null) {
-            AsyncImage(
-                model = ImageRequest.Builder(LocalContext.current)
-                    .data(restaurant.banner)
-                    .crossfade(true)
-                    .build(),
-                contentDescription = null,
-                modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Crop,
-                placeholder = painterResource(R.drawable.comidaaa),
-                error = painterResource(R.drawable.comidaaa)
-            )
-        } else {
-            AsyncImage(
-                model = ImageRequest.Builder(LocalContext.current)
-                    .data(R.drawable.comidaaa)
-                    .build(),
-                contentDescription = null,
-                modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Crop
-            )
-        }
+        ShimmerAsyncImage(
+            imageUrl = restaurant.banner ?: R.drawable.comidaaa,
+            contentDescription = null,
+            modifier = Modifier.fillMaxSize(),
+            contentScale = ContentScale.Crop,
+            error = painterResource(R.drawable.comidaaa)
+        )
         
         // Gradient overlay
         Box(
@@ -522,17 +508,13 @@ private fun MenuItemCard(
             
             // Image with add button
             Box {
-                AsyncImage(
-                    model = ImageRequest.Builder(LocalContext.current)
-                        .data(menuItem.image ?: R.drawable.comidaaa)
-                        .crossfade(true)
-                        .build(),
+                ShimmerAsyncImage(
+                    imageUrl = menuItem.image ?: R.drawable.comidaaa,
                     contentDescription = null,
                     modifier = Modifier
                         .size(100.dp)
                         .clip(RoundedCornerShape(12.dp)),
                     contentScale = ContentScale.Crop,
-                    placeholder = painterResource(R.drawable.comidaaa),
                     error = painterResource(R.drawable.comidaaa)
                 )
                 
