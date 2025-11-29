@@ -125,7 +125,7 @@ fun RestaurantDetailScreen(
     
     val lazyListState = rememberLazyListState()
     val isScrolled by remember {
-        derivedStateOf { lazyListState.firstVisibleItemIndex > 0 || lazyListState.firstVisibleItemScrollOffset > 100 }
+        derivedStateOf { lazyListState.firstVisibleItemIndex > 0 }
     }
     
     // Bottom sheet for restaurant info
@@ -161,17 +161,14 @@ fun RestaurantDetailScreen(
                 )
             }
             
-            // Menu Header
-            item {
-                MenuSectionHeader(restaurantName = restaurant.name)
-            }
-            
             // Category Chips
             item {
                 CategoryChips(
                     categories = menuCategories,
                     selectedCategoryId = selectedCategoryId,
-                    onCategorySelected = { selectedCategoryId = it }
+                    onCategorySelected = { categoryId ->
+                        selectedCategoryId = categoryId
+                    }
                 )
             }
             
@@ -179,17 +176,7 @@ fun RestaurantDetailScreen(
             menuCategories.forEach { category ->
                 val categoryItems = menuItems.filter { it.categoryId == category.id && it.isAvailable }
                 if (categoryItems.isNotEmpty()) {
-                    item {
-                        Text(
-                            text = category.name,
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = TextDark,
-                            modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp)
-                        )
-                    }
-                    
-                    items(categoryItems) { menuItem ->
+                    items(categoryItems, key = { it.id }) { menuItem ->
                         MenuItemCard(
                             menuItem = menuItem,
                             onClick = { onMenuItemClick(menuItem) },
@@ -201,7 +188,7 @@ fun RestaurantDetailScreen(
             
             // Bottom spacing
             item {
-                Spacer(modifier = Modifier.height(100.dp))
+                Spacer(modifier = Modifier.height(24.dp))
             }
         }
         
@@ -240,7 +227,7 @@ private fun RestaurantBanner(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .aspectRatio(16f / 9f)
+            .aspectRatio(4f / 3f)
     ) {
         // Banner Image
         ShimmerAsyncImage(
@@ -431,27 +418,34 @@ private fun CategoryChips(
     selectedCategoryId: Int?,
     onCategorySelected: (Int?) -> Unit
 ) {
-    LazyRow(
+    Surface(
         modifier = Modifier
             .fillMaxWidth()
             .background(OffWhite)
-            .padding(vertical = 8.dp),
-        contentPadding = PaddingValues(horizontal = 20.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
+            .padding(horizontal = 20.dp, vertical = 12.dp),
+        shape = RoundedCornerShape(50),
+        color = White
     ) {
-        item {
-            CategoryChip(
-                text = "Todos",
-                selected = selectedCategoryId == null,
-                onClick = { onCategorySelected(null) }
-            )
-        }
-        items(categories) { category ->
-            CategoryChip(
-                text = category.name,
-                selected = selectedCategoryId == category.id,
-                onClick = { onCategorySelected(category.id) }
-            )
+        LazyRow(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            item {
+                CategoryChip(
+                    text = "Todos",
+                    selected = selectedCategoryId == null,
+                    onClick = { onCategorySelected(null) }
+                )
+            }
+            items(categories) { category ->
+                CategoryChip(
+                    text = category.name,
+                    selected = selectedCategoryId == category.id,
+                    onClick = { onCategorySelected(category.id) }
+                )
+            }
         }
     }
 }
@@ -465,8 +459,8 @@ private fun CategoryChip(
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(50),
-        color = if (selected) PrimaryRed else White,
-        modifier = Modifier.height(36.dp)
+        color = if (selected) PrimaryRed else Color.Transparent,
+        modifier = Modifier.height(32.dp)
     ) {
         Box(
             contentAlignment = Alignment.Center,
@@ -476,7 +470,7 @@ private fun CategoryChip(
                 text = text,
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                color = if (selected) White else TextDark
+                color = if (selected) White else TextMedium
             )
         }
     }
@@ -716,31 +710,6 @@ private fun FloatingHeader(
                                 style = MaterialTheme.typography.labelSmall,
                                 color = TextMedium
                             )
-                            
-                            // Status indicator
-                            if (restaurant.isOpen) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(3.dp)
-                                        .background(TextLight, CircleShape)
-                                )
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(3.dp)
-                                ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(6.dp)
-                                            .background(Success, CircleShape)
-                                    )
-                                    Text(
-                                        text = "Abierto",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = Success,
-                                        fontWeight = FontWeight.Medium
-                                    )
-                                }
-                            }
                         }
                     }
                 }
@@ -800,21 +769,6 @@ private fun FloatingHeader(
             )
         }
     }
-}
-
-@Composable
-private fun MenuSectionHeader(restaurantName: String) {
-    Text(
-        text = "$restaurantName Menú",
-        style = MaterialTheme.typography.titleLarge,
-        fontWeight = FontWeight.Bold,
-        color = TextDark,
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(OffWhite)
-            .padding(horizontal = 20.dp)
-            .padding(top = 20.dp)
-    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

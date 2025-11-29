@@ -4,7 +4,9 @@ import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
@@ -17,6 +19,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import com.refood.app.presentation.theme.OffWhite
+import com.refood.app.presentation.theme.White
 
 @Composable
 fun shimmerBrush(): Brush {
@@ -227,59 +231,129 @@ fun RestaurantCardSkeleton(modifier: Modifier = Modifier) {
 
 @Composable
 fun RestaurantDetailSkeleton() {
-    Column(modifier = Modifier.fillMaxSize()) {
-        // Banner
-        ShimmerBox(
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(OffWhite)
+    ) {
+        // Banner with aspect ratio 4:3
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(280.dp),
-            cornerRadius = 0.dp
-        )
+                .aspectRatio(4f / 3f)
+        ) {
+            ShimmerBox(
+                modifier = Modifier.fillMaxSize(),
+                cornerRadius = 0.dp
+            )
+            
+            // Bottom rounded shape overlay
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(24.dp)
+                    .align(androidx.compose.ui.Alignment.BottomCenter)
+                    .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
+                    .background(OffWhite)
+            )
+        }
         
         // Info section
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(20.dp)
+                .background(OffWhite)
+                .padding(horizontal = 20.dp)
         ) {
             // Restaurant name
-            ShimmerBox(
-                modifier = Modifier
-                    .width(200.dp)
-                    .height(24.dp),
-                cornerRadius = 4.dp
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+            ) {
+                ShimmerBox(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(28.dp)
+                        .padding(end = 60.dp),
+                    cornerRadius = 6.dp
+                )
+                ShimmerBox(
+                    modifier = Modifier
+                        .width(90.dp)
+                        .height(16.dp),
+                    cornerRadius = 4.dp
+                )
+            }
             
             Spacer(Modifier.height(8.dp))
             
-            // Rating and info
+            // Description
             ShimmerBox(
                 modifier = Modifier
-                    .width(250.dp)
+                    .fillMaxWidth()
                     .height(16.dp),
                 cornerRadius = 4.dp
             )
             
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(12.dp))
             
-            // Categories
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                repeat(4) {
-                    ShimmerBox(
-                        modifier = Modifier
-                            .width(80.dp)
-                            .height(36.dp),
-                        cornerRadius = 18.dp
-                    )
+            // Rating, time, delivery row
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+            ) {
+                ShimmerBox(
+                    modifier = Modifier
+                        .width(60.dp)
+                        .height(16.dp),
+                    cornerRadius = 4.dp
+                )
+                ShimmerBox(
+                    modifier = Modifier
+                        .width(80.dp)
+                        .height(16.dp),
+                    cornerRadius = 4.dp
+                )
+                ShimmerBox(
+                    modifier = Modifier
+                        .width(70.dp)
+                        .height(16.dp),
+                    cornerRadius = 4.dp
+                )
+            }
+            
+            Spacer(Modifier.height(12.dp))
+            
+            // Categories bar (white pill container)
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(50),
+                color = White
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    repeat(4) {
+                        ShimmerBox(
+                            modifier = Modifier
+                                .width(if (it == 0) 55.dp else 70.dp)
+                                .height(32.dp),
+                            cornerRadius = 50.dp
+                        )
+                    }
                 }
             }
             
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(12.dp))
             
             // Menu items
             repeat(4) {
                 MenuItemSkeleton()
-                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(12.dp))
             }
         }
     }
@@ -287,46 +361,63 @@ fun RestaurantDetailSkeleton() {
 
 @Composable
 fun MenuItemSkeleton() {
-    Row(
+    Surface(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween
+        shape = RoundedCornerShape(16.dp),
+        color = White
     ) {
-        Column(modifier = Modifier.weight(1f)) {
-            ShimmerBox(
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(IntrinsicSize.Min)
+                .padding(12.dp)
+        ) {
+            // Content column
+            Column(
                 modifier = Modifier
-                    .width(150.dp)
-                    .height(18.dp),
-                cornerRadius = 4.dp
-            )
-            Spacer(Modifier.height(6.dp))
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .padding(end = 12.dp),
+                verticalArrangement = Arrangement.SpaceBetween
+            ) {
+                // Top: Name and description
+                Column {
+                    ShimmerBox(
+                        modifier = Modifier
+                            .width(140.dp)
+                            .height(18.dp),
+                        cornerRadius = 4.dp
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    ShimmerBox(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(14.dp),
+                        cornerRadius = 4.dp
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    ShimmerBox(
+                        modifier = Modifier
+                            .width(100.dp)
+                            .height(14.dp),
+                        cornerRadius = 4.dp
+                    )
+                }
+                
+                // Bottom: Price
+                ShimmerBox(
+                    modifier = Modifier
+                        .width(70.dp)
+                        .height(18.dp),
+                    cornerRadius = 4.dp
+                )
+            }
+            
+            // Image placeholder
             ShimmerBox(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(14.dp)
-                    .padding(end = 20.dp),
-                cornerRadius = 4.dp
-            )
-            Spacer(Modifier.height(4.dp))
-            ShimmerBox(
-                modifier = Modifier
-                    .width(100.dp)
-                    .height(14.dp),
-                cornerRadius = 4.dp
-            )
-            Spacer(Modifier.height(8.dp))
-            ShimmerBox(
-                modifier = Modifier
-                    .width(70.dp)
-                    .height(18.dp),
-                cornerRadius = 4.dp
+                modifier = Modifier.size(88.dp),
+                cornerRadius = 12.dp
             )
         }
-        
-        Spacer(Modifier.width(12.dp))
-        
-        ShimmerBox(
-            modifier = Modifier.size(100.dp),
-            cornerRadius = 12.dp
-        )
     }
 }
