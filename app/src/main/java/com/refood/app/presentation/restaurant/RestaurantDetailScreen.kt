@@ -1,9 +1,12 @@
 package com.refood.app.presentation.restaurant
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -31,6 +34,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -204,12 +208,18 @@ fun RestaurantDetailScreen(
         // Floating header when scrolled
         AnimatedVisibility(
             visible = isScrolled,
-            enter = fadeIn(animationSpec = tween(200)),
-            exit = fadeOut(animationSpec = tween(200)),
+            enter = slideInVertically(
+                initialOffsetY = { -it },
+                animationSpec = tween(300)
+            ) + fadeIn(animationSpec = tween(300)),
+            exit = slideOutVertically(
+                targetOffsetY = { -it },
+                animationSpec = tween(200)
+            ) + fadeOut(animationSpec = tween(200)),
             modifier = Modifier.align(Alignment.TopCenter)
         ) {
             FloatingHeader(
-                restaurantName = restaurant.name,
+                restaurant = restaurant,
                 onBackClick = onBackClick,
                 onSearchClick = onSearchClick,
                 isFavorite = isFavorite,
@@ -600,82 +610,193 @@ private fun MenuItemCard(
 
 @Composable
 private fun FloatingHeader(
-    restaurantName: String,
+    restaurant: Restaurant,
     onBackClick: () -> Unit,
     onSearchClick: () -> Unit,
     isFavorite: Boolean,
     onFavoriteClick: () -> Unit
 ) {
     Surface(
-        color = White,
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier
+            .fillMaxWidth()
+            .shadow(
+                elevation = 8.dp,
+                spotColor = Color.Black.copy(alpha = 0.1f)
+            ),
+        color = White
     ) {
         Column {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .statusBarsPadding()
-                    .padding(horizontal = 8.dp, vertical = 8.dp),
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Back button
-                IconButton(
+                // Back button with subtle background
+                Surface(
                     onClick = onBackClick,
-                    modifier = Modifier.size(44.dp)
+                    shape = RoundedCornerShape(12.dp),
+                    color = LightGray.copy(alpha = 0.5f),
+                    modifier = Modifier.size(40.dp)
                 ) {
-                    Icon(
-                        Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Volver",
-                        tint = TextDark,
-                        modifier = Modifier.size(24.dp)
-                    )
-                }
-                
-                // Restaurant name centered
-                Text(
-                    text = restaurantName,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = TextDark,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(horizontal = 8.dp),
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                )
-                
-                // Action buttons
-                Row {
-                    IconButton(
-                        onClick = onSearchClick,
-                        modifier = Modifier.size(44.dp)
-                    ) {
+                    Box(contentAlignment = Alignment.Center) {
                         Icon(
-                            Icons.Default.Search, 
-                            contentDescription = "Buscar", 
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Volver",
                             tint = TextDark,
-                            modifier = Modifier.size(24.dp)
+                            modifier = Modifier.size(20.dp)
                         )
                     }
-                    IconButton(
-                        onClick = onFavoriteClick,
-                        modifier = Modifier.size(44.dp)
-                    ) {
-                        Icon(
-                            if (isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-                            contentDescription = "Favorito",
-                            tint = if (isFavorite) PrimaryRed else TextDark,
-                            modifier = Modifier.size(24.dp)
+                }
+                
+                Spacer(Modifier.width(12.dp))
+                
+                // Restaurant info card
+                Row(
+                    modifier = Modifier.weight(1f),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    // Logo
+                    ShimmerAsyncImage(
+                        imageUrl = restaurant.logo ?: R.drawable.comidaaa,
+                        contentDescription = null,
+                        modifier = Modifier
+                            .size(36.dp)
+                            .clip(RoundedCornerShape(8.dp)),
+                        contentScale = ContentScale.Crop,
+                        error = painterResource(R.drawable.comidaaa)
+                    )
+                    
+                    Spacer(Modifier.width(10.dp))
+                    
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = restaurant.name,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = TextDark,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
+                        
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            // Rating badge
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(2.dp)
+                            ) {
+                                Icon(
+                                    Icons.Filled.Star,
+                                    contentDescription = null,
+                                    tint = Color(0xFFFFB800),
+                                    modifier = Modifier.size(12.dp)
+                                )
+                                Text(
+                                    text = "${restaurant.rating}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = TextDark
+                                )
+                            }
+                            
+                            // Dot separator
+                            Box(
+                                modifier = Modifier
+                                    .size(3.dp)
+                                    .background(TextLight, CircleShape)
+                            )
+                            
+                            // Delivery time
+                            Text(
+                                text = "${restaurant.minPreparationTime}-${restaurant.maxPreparationTime} min",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = TextMedium
+                            )
+                            
+                            // Status indicator
+                            if (restaurant.isOpen) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(3.dp)
+                                        .background(TextLight, CircleShape)
+                                )
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(3.dp)
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(6.dp)
+                                            .background(Success, CircleShape)
+                                    )
+                                    Text(
+                                        text = "Abierto",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = Success,
+                                        fontWeight = FontWeight.Medium
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+                
+                Spacer(Modifier.width(8.dp))
+                
+                // Action buttons
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Surface(
+                        onClick = onSearchClick,
+                        shape = RoundedCornerShape(12.dp),
+                        color = LightGray.copy(alpha = 0.5f),
+                        modifier = Modifier.size(40.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                Icons.Default.Search,
+                                contentDescription = "Buscar",
+                                tint = TextDark,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                    }
+                    
+                    Surface(
+                        onClick = onFavoriteClick,
+                        shape = RoundedCornerShape(12.dp),
+                        color = if (isFavorite) PrimaryRed.copy(alpha = 0.1f) else LightGray.copy(alpha = 0.5f),
+                        modifier = Modifier.size(40.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                if (isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                                contentDescription = "Favorito",
+                                tint = if (isFavorite) PrimaryRed else TextDark,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
                     }
                 }
             }
             
-            // Subtle divider
-            HorizontalDivider(
-                color = LightGray,
-                thickness = 1.dp
+            // Gradient bottom border
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(2.dp)
+                    .background(
+                        Brush.horizontalGradient(
+                            colors = listOf(
+                                PrimaryRed.copy(alpha = 0.3f),
+                                PrimaryRed,
+                                PrimaryRed.copy(alpha = 0.3f)
+                            )
+                        )
+                    )
             )
         }
     }
