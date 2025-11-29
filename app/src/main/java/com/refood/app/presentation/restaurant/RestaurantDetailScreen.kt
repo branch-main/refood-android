@@ -19,7 +19,13 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.outlined.AccessTime
+import androidx.compose.material.icons.outlined.ChatBubbleOutline
+import androidx.compose.material.icons.outlined.DeliveryDining
 import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.LocationOn
+import androidx.compose.material.icons.outlined.Restaurant
+import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -27,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -110,10 +117,20 @@ fun RestaurantDetailScreen(
 ) {
     var isFavorite by remember { mutableStateOf(false) }
     var selectedCategoryId by remember { mutableStateOf<Int?>(null) }
+    var showInfoSheet by remember { mutableStateOf(false) }
     
     val lazyListState = rememberLazyListState()
     val isScrolled by remember {
         derivedStateOf { lazyListState.firstVisibleItemIndex > 0 || lazyListState.firstVisibleItemScrollOffset > 100 }
+    }
+    
+    // Bottom sheet for restaurant info
+    if (showInfoSheet) {
+        RestaurantInfoBottomSheet(
+            restaurant = restaurant,
+            menuItemsCount = menuItems.size,
+            onDismiss = { showInfoSheet = false }
+        )
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -134,7 +151,15 @@ fun RestaurantDetailScreen(
             
             // Restaurant Info
             item {
-                RestaurantInfo(restaurant = restaurant)
+                RestaurantInfo(
+                    restaurant = restaurant,
+                    onMoreInfoClick = { showInfoSheet = true }
+                )
+            }
+            
+            // Menu Header
+            item {
+                MenuSectionHeader(restaurantName = restaurant.name)
             }
             
             // Category Chips
@@ -291,19 +316,39 @@ private fun RestaurantBanner(
 }
 
 @Composable
-private fun RestaurantInfo(restaurant: Restaurant) {
+private fun RestaurantInfo(
+    restaurant: Restaurant,
+    onMoreInfoClick: () -> Unit
+) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .background(OffWhite)
             .padding(horizontal = 20.dp)
     ) {
-        Text(
-            text = restaurant.name,
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold,
-            color = TextDark
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = restaurant.name,
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold,
+                color = TextDark,
+                modifier = Modifier.weight(1f)
+            )
+            
+            Text(
+                text = "Más información",
+                style = MaterialTheme.typography.bodySmall,
+                color = PrimaryRed,
+                fontWeight = FontWeight.Medium,
+                modifier = Modifier
+                    .clickable { onMoreInfoClick() }
+                    .padding(start = 8.dp)
+            )
+        }
         
         Spacer(Modifier.height(4.dp))
         
@@ -343,9 +388,11 @@ private fun RestaurantInfo(restaurant: Restaurant) {
             
             // Prep time
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = "🕐",
-                    fontSize = 14.sp
+                Icon(
+                    imageVector = Icons.Outlined.AccessTime,
+                    contentDescription = null,
+                    tint = TextMedium,
+                    modifier = Modifier.size(16.dp)
                 )
                 Spacer(Modifier.width(4.dp))
                 Text(
@@ -364,7 +411,7 @@ private fun RestaurantInfo(restaurant: Restaurant) {
             )
         }
         
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(8.dp))
     }
 }
 
@@ -378,7 +425,7 @@ private fun CategoryChips(
         modifier = Modifier
             .fillMaxWidth()
             .background(OffWhite)
-            .padding(vertical = 12.dp),
+            .padding(vertical = 8.dp),
         contentPadding = PaddingValues(horizontal = 20.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
@@ -441,40 +488,46 @@ private fun MenuItemCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .height(IntrinsicSize.Min)
                 .padding(12.dp)
         ) {
             // Info
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .padding(end = 12.dp)
+                    .fillMaxHeight()
+                    .padding(end = 12.dp),
+                verticalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(
-                    text = menuItem.name,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = TextDark,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
+                // Top: Name and description
+                Column {
+                    Text(
+                        text = menuItem.name,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = TextDark,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    
+                    Spacer(Modifier.height(4.dp))
+                    
+                    Text(
+                        text = menuItem.description,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TextMedium,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
                 
-                Spacer(Modifier.height(4.dp))
-                
-                Text(
-                    text = menuItem.description,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = TextMedium,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-                
-                Spacer(Modifier.height(8.dp))
-                
+                // Bottom: Price section
                 Row(
-                    verticalAlignment = Alignment.CenterVertically,
+                    verticalAlignment = Alignment.Bottom,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     if (menuItem.discountedPrice != null) {
+                        val discount = ((menuItem.price - menuItem.discountedPrice) / menuItem.price * 100).toInt()
                         Text(
                             text = "S/${String.format("%.2f", menuItem.discountedPrice)}",
                             style = MaterialTheme.typography.titleMedium,
@@ -487,6 +540,18 @@ private fun MenuItemCard(
                             color = TextLight,
                             textDecoration = TextDecoration.LineThrough
                         )
+                        Surface(
+                            shape = RoundedCornerShape(4.dp),
+                            color = PrimaryRed.copy(alpha = 0.1f)
+                        ) {
+                            Text(
+                                text = "-$discount%",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = PrimaryRed,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                            )
+                        }
                     } else {
                         Text(
                             text = "S/${String.format("%.2f", menuItem.price)}",
@@ -504,7 +569,7 @@ private fun MenuItemCard(
                     imageUrl = menuItem.image ?: R.drawable.comidaaa,
                     contentDescription = null,
                     modifier = Modifier
-                        .size(100.dp)
+                        .size(88.dp)
                         .clip(RoundedCornerShape(12.dp)),
                     contentScale = ContentScale.Crop,
                     error = painterResource(R.drawable.comidaaa)
@@ -613,5 +678,204 @@ private fun FloatingHeader(
                 thickness = 1.dp
             )
         }
+    }
+}
+
+@Composable
+private fun MenuSectionHeader(restaurantName: String) {
+    Text(
+        text = "$restaurantName Menú",
+        style = MaterialTheme.typography.titleLarge,
+        fontWeight = FontWeight.Bold,
+        color = TextDark,
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(OffWhite)
+            .padding(horizontal = 20.dp)
+            .padding(top = 20.dp)
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun RestaurantInfoBottomSheet(
+    restaurant: Restaurant,
+    menuItemsCount: Int,
+    onDismiss: () -> Unit
+) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        containerColor = White,
+        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp)
+                .padding(bottom = 32.dp)
+        ) {
+            // Header
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // Logo
+                ShimmerAsyncImage(
+                    imageUrl = restaurant.logo ?: R.drawable.comidaaa,
+                    contentDescription = null,
+                    modifier = Modifier
+                        .size(60.dp)
+                        .clip(RoundedCornerShape(12.dp)),
+                    contentScale = ContentScale.Crop,
+                    error = painterResource(R.drawable.comidaaa)
+                )
+                
+                Spacer(Modifier.width(16.dp))
+                
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = restaurant.name,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = TextDark
+                    )
+                    
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Surface(
+                            shape = RoundedCornerShape(4.dp),
+                            color = if (restaurant.isOpen) Success.copy(alpha = 0.1f) else Error.copy(alpha = 0.1f)
+                        ) {
+                            Text(
+                                text = if (restaurant.isOpen) "Abierto" else "Cerrado",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = if (restaurant.isOpen) Success else Error,
+                                fontWeight = FontWeight.Medium,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                            )
+                        }
+                    }
+                }
+            }
+            
+            Spacer(Modifier.height(20.dp))
+            
+            // Description
+            Text(
+                text = "Descripción",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = TextDark
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = restaurant.description,
+                style = MaterialTheme.typography.bodyMedium,
+                color = TextMedium
+            )
+            
+            Spacer(Modifier.height(20.dp))
+            
+            // Info Grid
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                color = LightGray
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    // Row 1: Rating & Reviews
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        InfoItem(
+                            icon = Icons.Outlined.StarOutline,
+                            label = "Calificación",
+                            value = "${restaurant.rating}/5.0"
+                        )
+                        InfoItem(
+                            icon = Icons.Outlined.ChatBubbleOutline,
+                            label = "Reseñas",
+                            value = "${restaurant.totalReviews}"
+                        )
+                    }
+                    
+                    Spacer(Modifier.height(16.dp))
+                    
+                    // Row 2: Prep time & Delivery
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        InfoItem(
+                            icon = Icons.Outlined.AccessTime,
+                            label = "Tiempo de envío",
+                            value = "${restaurant.minPreparationTime}-${restaurant.maxPreparationTime} min"
+                        )
+                        InfoItem(
+                            icon = Icons.Outlined.DeliveryDining,
+                            label = "Costo de envío",
+                            value = if (restaurant.deliveryCost > 0) "S/${String.format("%.2f", restaurant.deliveryCost)}" else "Gratis"
+                        )
+                    }
+                    
+                    Spacer(Modifier.height(16.dp))
+                    
+                    // Row 3: Menu items & Address
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        InfoItem(
+                            icon = Icons.Outlined.Restaurant,
+                            label = "Platos",
+                            value = "$menuItemsCount disponibles"
+                        )
+                        InfoItem(
+                            icon = Icons.Outlined.LocationOn,
+                            label = "Dirección",
+                            value = restaurant.address,
+                            maxLines = 2
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun InfoItem(
+    icon: ImageVector,
+    label: String,
+    value: String,
+    maxLines: Int = 1
+) {
+    Column(modifier = Modifier.width(140.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = TextMedium,
+                modifier = Modifier.size(16.dp)
+            )
+            Spacer(Modifier.width(6.dp))
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = TextMedium
+            )
+        }
+        Spacer(Modifier.height(2.dp))
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = TextDark,
+            maxLines = maxLines,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }

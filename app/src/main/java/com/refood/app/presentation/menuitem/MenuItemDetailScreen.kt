@@ -2,10 +2,13 @@ package com.refood.app.presentation.menuitem
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
@@ -30,6 +33,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -438,7 +442,7 @@ private fun OptionSection(
                             modifier = Modifier
                                 .padding(4.dp)
                                 .size(20.dp)
-                                .scale(1f, if (isExpanded) -1f else 1f)
+                                .graphicsLayer { rotationZ = arrowRotation }
                         )
                     }
                 }
@@ -447,8 +451,14 @@ private fun OptionSection(
             // Expandable content
             AnimatedVisibility(
                 visible = isExpanded,
-                enter = fadeIn() + slideInVertically(),
-                exit = fadeOut() + slideOutVertically()
+                enter = expandVertically(
+                    animationSpec = tween(250),
+                    expandFrom = Alignment.Top
+                ) + fadeIn(animationSpec = tween(200)),
+                exit = shrinkVertically(
+                    animationSpec = tween(200),
+                    shrinkTowards = Alignment.Top
+                ) + fadeOut(animationSpec = tween(150))
             ) {
                 Column {
                     Spacer(Modifier.height(4.dp))
