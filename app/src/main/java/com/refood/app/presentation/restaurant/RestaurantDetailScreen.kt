@@ -205,7 +205,7 @@ private fun RestaurantBanner(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(280.dp)
+            .aspectRatio(16f / 9f)
     ) {
         // Banner Image
         ShimmerAsyncImage(
@@ -216,19 +216,11 @@ private fun RestaurantBanner(
             error = painterResource(R.drawable.comidaaa)
         )
         
-        // Gradient overlay
+        // Dark overlay
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(
-                            Color.Black.copy(alpha = 0.4f),
-                            Color.Transparent,
-                            Color.Black.copy(alpha = 0.6f)
-                        )
-                    )
-                )
+                .background(Color.Black.copy(alpha = 0.35f))
         )
         
         // Top bar with back, search and favorite
@@ -551,54 +543,75 @@ private fun FloatingHeader(
 ) {
     Surface(
         color = White,
-        shadowElevation = 4.dp,
         modifier = Modifier.fillMaxWidth()
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .statusBarsPadding()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+        Column {
             Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .statusBarsPadding()
+                    .padding(horizontal = 8.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
+                // Back button
                 IconButton(
                     onClick = onBackClick,
-                    modifier = Modifier.size(40.dp)
+                    modifier = Modifier.size(44.dp)
                 ) {
                     Icon(
                         Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = "Volver",
-                        tint = TextDark
+                        tint = TextDark,
+                        modifier = Modifier.size(24.dp)
                     )
                 }
-                Spacer(Modifier.width(8.dp))
+                
+                // Restaurant name centered
                 Text(
                     text = restaurantName,
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = FontWeight.Bold,
                     color = TextDark,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(horizontal = 8.dp),
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
                 )
+                
+                // Action buttons
+                Row {
+                    IconButton(
+                        onClick = onSearchClick,
+                        modifier = Modifier.size(44.dp)
+                    ) {
+                        Icon(
+                            Icons.Default.Search, 
+                            contentDescription = "Buscar", 
+                            tint = TextDark,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
+                    IconButton(
+                        onClick = onFavoriteClick,
+                        modifier = Modifier.size(44.dp)
+                    ) {
+                        Icon(
+                            if (isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                            contentDescription = "Favorito",
+                            tint = if (isFavorite) PrimaryRed else TextDark,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
+                }
             }
             
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                IconButton(onClick = onSearchClick) {
-                    Icon(Icons.Default.Search, contentDescription = "Buscar", tint = TextDark)
-                }
-                IconButton(onClick = onFavoriteClick) {
-                    Icon(
-                        if (isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-                        contentDescription = "Favorito",
-                        tint = if (isFavorite) PrimaryRed else TextDark
-                    )
-                }
-            }
+            // Subtle divider
+            HorizontalDivider(
+                color = LightGray,
+                thickness = 1.dp
+            )
         }
     }
 }

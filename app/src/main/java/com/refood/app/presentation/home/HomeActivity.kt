@@ -7,10 +7,13 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import com.refood.app.data.remote.interceptor.AuthEvent
 import com.refood.app.domain.repository.CartRepository
+import com.refood.app.presentation.auth.LoginActivity
 import com.refood.app.presentation.cart.CartActivity
 import com.refood.app.presentation.restaurant.RestaurantDetailActivity
 import com.refood.app.presentation.theme.OffWhite
@@ -28,6 +31,15 @@ class HomeActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
+            LaunchedEffect(Unit) {
+                AuthEvent.unauthorizedEvent.collect {
+                    val intent = Intent(this@HomeActivity, LoginActivity::class.java).apply {
+                        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                    }
+                    startActivity(intent)
+                    finish()
+                }
+            }
             ReFoodTheme {
                 val cart by cartRepository.cartFlow.collectAsState(initial = com.refood.app.domain.model.Cart())
                 

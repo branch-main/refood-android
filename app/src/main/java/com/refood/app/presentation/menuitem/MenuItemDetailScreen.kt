@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -152,6 +153,7 @@ fun MenuItemDetailScreen(
                 items(menuItem.options) { option ->
                     OptionSection(
                         option = option,
+                        selectedCount = uiState.selectedChoices[option.id]?.size ?: 0,
                         validationError = uiState.getValidationError(option),
                         isChoiceSelected = { choiceId -> isChoiceSelected(option.id, choiceId) },
                         onToggleChoice = { choice -> onToggleChoice(option, choice) }
@@ -345,10 +347,23 @@ private fun ProductInfoSection(menuItem: MenuItem) {
 @Composable
 private fun OptionSection(
     option: MenuOption,
+    selectedCount: Int,
     validationError: String?,
     isChoiceSelected: (Int) -> Boolean,
     onToggleChoice: (MenuChoice) -> Unit
 ) {
+    var isExpanded by remember { mutableStateOf(true) }
+    
+    val isMulti = option.maxChoices > 1
+    val isRequired = option.isRequired || option.minChoices > 0
+    val minReached = selectedCount >= option.minChoices.coerceAtLeast(if (isRequired) 1 else 0)
+    
+    val arrowRotation by animateFloatAsState(
+        targetValue = if (isExpanded) 180f else 0f,
+        animationSpec = tween(200),
+        label = "arrow"
+    )
+    
     Surface(
         modifier = Modifier
             .fillMaxWidth()
@@ -359,85 +374,125 @@ private fun OptionSection(
         Column(
             modifier = Modifier.padding(16.dp)
         ) {
-            // Header
+            // Header - clickable to expand/collapse
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null
+                    ) { isExpanded = !isExpanded },
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Top
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = option.name,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = TextDark
-                    )
-                    
-                    Spacer(Modifier.height(2.dp))
-                    
-                    Text(
-                        text = buildString {
-                            if (option.isRequired) {
-                                append("Obligatorio")
-                            } else {
-                                append("Opcional")
-                            }
-                            if (option.maxChoices > 1) {
-                                append(" • Hasta ${option.maxChoices} opciones")
-                            }
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = TextMedium
-                    )
-                }
+                Text(
+                    text = option.name,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = TextDark,
+                    modifier = Modifier.weight(1f)
+                )
                 
-                if (option.isRequired) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    // Status badge
+                    if (selectedCount > 0 && minReached) {
+                        Surface(
+                            color = Success.copy(alpha = 0.1f),
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Text(
+                                text = if (isMulti) "Seleccionado ($selectedCount/${option.maxChoices})" else "Seleccionado",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Success,
+                                fontWeight = FontWeight.Medium,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                            )
+                        }
+                    } else if (isRequired && !minReached) {
+                        Surface(
+                            color = LightGray,
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Text(
+                                text = if (isMulti) "Obligatorio ($selectedCount/${option.minChoices.coerceAtLeast(1)})" else "Obligatorio",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = TextMedium,
+                                fontWeight = FontWeight.Medium,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                            )
+                        }
+                    }
+                    
+                    // Arrow icon
                     Surface(
-                        color = PrimaryRed.copy(alpha = 0.1f),
-                        shape = RoundedCornerShape(4.dp)
+                        shape = CircleShape,
+                        color = LightGray
                     ) {
-                        Text(
-                            text = "Requerido",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = PrimaryRed,
-                            fontWeight = FontWeight.Medium,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        Icon(
+                            imageVector = Icons.Default.KeyboardArrowDown,
+                            contentDescription = if (isExpanded) "Colapsar" else "Expandir",
+                            tint = TextMedium,
+                            modifier = Modifier
+                                .padding(4.dp)
+                                .size(20.dp)
+                                .scale(1f, if (isExpanded) -1f else 1f)
                         )
                     }
                 }
             }
             
-            // Validation error
+            // Expandable content
             AnimatedVisibility(
-                visible = validationError != null,
+                visible = isExpanded,
                 enter = fadeIn() + slideInVertically(),
                 exit = fadeOut() + slideOutVertically()
             ) {
-                Text(
-                    text = validationError ?: "",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Error,
-                    modifier = Modifier.padding(top = 4.dp)
-                )
-            }
-            
-            Spacer(Modifier.height(12.dp))
-            
-            // Choices
-            option.choices.forEachIndexed { index, choice ->
-                if (index > 0) {
-                    HorizontalDivider(
-                        color = LightGray,
-                        modifier = Modifier.padding(vertical = 4.dp)
+                Column {
+                    Spacer(Modifier.height(4.dp))
+                    
+                    // Subtitle
+                    Text(
+                        text = if (isMulti) "Selecciona hasta ${option.maxChoices} opciones" else "Selecciona una opción",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TextMedium
                     )
+                    
+                    // Validation error
+                    AnimatedVisibility(
+                        visible = validationError != null,
+                        enter = fadeIn() + slideInVertically(),
+                        exit = fadeOut() + slideOutVertically()
+                    ) {
+                        Text(
+                            text = validationError ?: "",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Error,
+                            modifier = Modifier.padding(top = 4.dp)
+                        )
+                    }
+                    
+                    Spacer(Modifier.height(12.dp))
+                    
+                    // Choices
+                    option.choices.forEachIndexed { index, choice ->
+                        if (index > 0) {
+                            HorizontalDivider(
+                                color = LightGray,
+                                modifier = Modifier.padding(vertical = 4.dp)
+                            )
+                        }
+                        
+                        ChoiceItem(
+                            choice = choice,
+                            isSelected = isChoiceSelected(choice.id),
+                            isSingleSelection = option.maxChoices == 1,
+                            onClick = { if (choice.isAvailable) onToggleChoice(choice) }
+                        )
+                    }
                 }
-                
-                ChoiceItem(
-                    choice = choice,
-                    isSelected = isChoiceSelected(choice.id),
-                    isSingleSelection = option.maxChoices == 1,
-                    onClick = { if (choice.isAvailable) onToggleChoice(choice) }
-                )
             }
         }
     }
@@ -451,20 +506,24 @@ private fun ChoiceItem(
     onClick: () -> Unit
 ) {
     val interactionSource = remember { MutableInteractionSource() }
-    val scale by animateFloatAsState(
-        targetValue = if (isSelected) 1f else 1f,
-        animationSpec = tween(150),
-        label = "scale"
-    )
+    val isAvailable = choice.isAvailable
     
     val borderColor by animateColorAsState(
-        targetValue = if (isSelected) PrimaryRed else MediumGray,
+        targetValue = when {
+            !isAvailable -> MediumGray.copy(alpha = 0.5f)
+            isSelected -> PrimaryRed
+            else -> MediumGray
+        },
         animationSpec = tween(200),
         label = "border"
     )
     
     val backgroundColor by animateColorAsState(
-        targetValue = if (isSelected) PrimaryRed.copy(alpha = 0.08f) else Color.Transparent,
+        targetValue = when {
+            !isAvailable -> LightGray.copy(alpha = 0.5f)
+            isSelected -> PrimaryRed.copy(alpha = 0.08f)
+            else -> Color.Transparent
+        },
         animationSpec = tween(200),
         label = "background"
     )
@@ -472,13 +531,12 @@ private fun ChoiceItem(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .scale(scale)
             .clip(RoundedCornerShape(10.dp))
             .background(backgroundColor)
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
-                enabled = choice.isAvailable,
+                enabled = isAvailable,
                 onClick = onClick
             )
             .padding(vertical = 12.dp, horizontal = 8.dp),
@@ -495,17 +553,21 @@ private fun ChoiceItem(
                     .size(22.dp)
                     .clip(if (isSingleSelection) CircleShape else RoundedCornerShape(6.dp))
                     .border(
-                        width = if (isSelected) 0.dp else 2.dp,
+                        width = if (isSelected && isAvailable) 0.dp else 2.dp,
                         color = borderColor,
                         shape = if (isSingleSelection) CircleShape else RoundedCornerShape(6.dp)
                     )
                     .background(
-                        if (isSelected) PrimaryRed else Color.Transparent,
+                        when {
+                            !isAvailable -> MediumGray.copy(alpha = 0.3f)
+                            isSelected -> PrimaryRed
+                            else -> Color.Transparent
+                        },
                         if (isSingleSelection) CircleShape else RoundedCornerShape(6.dp)
                     ),
                 contentAlignment = Alignment.Center
             ) {
-                if (isSelected) {
+                if (isSelected && isAvailable) {
                     Icon(
                         Icons.Default.Check,
                         contentDescription = null,
@@ -518,21 +580,34 @@ private fun ChoiceItem(
             Spacer(Modifier.width(14.dp))
             
             Column {
-                Text(
-                    text = choice.name,
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = if (isSelected) FontWeight.Medium else FontWeight.Normal,
-                    color = if (choice.isAvailable) TextDark else TextLight,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-                
-                if (!choice.isAvailable) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     Text(
-                        text = "No disponible",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = TextLight
+                        text = choice.name,
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = if (isSelected && isAvailable) FontWeight.Medium else FontWeight.Normal,
+                        color = if (isAvailable) TextDark else TextLight,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        textDecoration = if (!isAvailable) TextDecoration.LineThrough else TextDecoration.None
                     )
+                    
+                    if (!isAvailable) {
+                        Surface(
+                            shape = RoundedCornerShape(4.dp),
+                            color = TextLight.copy(alpha = 0.2f)
+                        ) {
+                            Text(
+                                text = "Agotado",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = TextMedium,
+                                fontWeight = FontWeight.Medium,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -542,7 +617,12 @@ private fun ChoiceItem(
                 text = "+S/${String.format("%.2f", choice.price)}",
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Medium,
-                color = if (isSelected) PrimaryRed else TextMedium
+                color = when {
+                    !isAvailable -> TextLight
+                    isSelected -> PrimaryRed
+                    else -> TextMedium
+                },
+                textDecoration = if (!isAvailable) TextDecoration.LineThrough else TextDecoration.None
             )
         }
     }
