@@ -8,6 +8,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
+import com.refood.app.R
 import com.refood.app.presentation.theme.OffWhite
 import com.refood.app.presentation.theme.ReFoodTheme
 import dagger.hilt.android.AndroidEntryPoint
@@ -29,10 +30,7 @@ class CartActivity : ComponentActivity() {
                         onBackClick = {
                             finish()
                             @Suppress("DEPRECATION")
-                            overridePendingTransition(
-                                android.R.anim.fade_in,
-                                android.R.anim.slide_out_right
-                            )
+                            overridePendingTransition(R.anim.fade_in, R.anim.slide_down_out)
                         },
                         onCheckout = {
                             Toast.makeText(
@@ -43,6 +41,8 @@ class CartActivity : ComponentActivity() {
                         },
                         onContinueShopping = {
                             finish()
+                            @Suppress("DEPRECATION")
+                            overridePendingTransition(R.anim.fade_in, R.anim.slide_down_out)
                         }
                     )
                 }

@@ -11,6 +11,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import com.refood.app.R
 import com.refood.app.data.remote.interceptor.AuthEvent
 import com.refood.app.domain.repository.CartRepository
 import com.refood.app.presentation.auth.LoginActivity
@@ -54,7 +55,7 @@ class HomeActivity : ComponentActivity() {
                             }
                             startActivity(intent)
                             @Suppress("DEPRECATION")
-                            overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
+                            overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
                         },
                         onSearchClick = {
                             // TODO: Navigate to search
@@ -68,7 +69,7 @@ class HomeActivity : ComponentActivity() {
                         onCartClick = {
                             startActivity(Intent(this, CartActivity::class.java))
                             @Suppress("DEPRECATION")
-                            overridePendingTransition(android.R.anim.slide_in_left, android.R.anim.fade_out)
+                            overridePendingTransition(R.anim.slide_up_in, R.anim.fade_out)
                         },
                         cartItemCount = cart.itemCount
                     )

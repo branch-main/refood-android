@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.lifecycleScope
+import com.refood.app.R
 import com.refood.app.domain.repository.CartRepository
 import com.refood.app.presentation.theme.OffWhite
 import com.refood.app.presentation.theme.ReFoodTheme
@@ -47,10 +48,7 @@ class MenuItemDetailActivity : ComponentActivity() {
                         onBackClick = {
                             finish()
                             @Suppress("DEPRECATION")
-                            overridePendingTransition(
-                                android.R.anim.fade_in,
-                                android.R.anim.slide_out_right
-                            )
+                            overridePendingTransition(R.anim.fade_in, R.anim.slide_down_out)
                         },
                         onAddToCart = { menuItem, quantity, selectedChoices, specialInstructions ->
                             lifecycleScope.launch {
@@ -69,6 +67,8 @@ class MenuItemDetailActivity : ComponentActivity() {
                                 Toast.LENGTH_SHORT
                             ).show()
                             finish()
+                            @Suppress("DEPRECATION")
+                            overridePendingTransition(R.anim.fade_in, R.anim.slide_down_out)
                         }
                     )
                 }
