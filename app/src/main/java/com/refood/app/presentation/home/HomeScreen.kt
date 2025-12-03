@@ -24,10 +24,8 @@ import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.ShoppingCart
 import androidx.compose.material3.*
-import androidx.compose.material3.ripple
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -52,7 +50,6 @@ import com.refood.app.presentation.theme.*
 import com.refood.app.presentation.components.HomeScreenSkeleton
 import com.refood.app.presentation.components.ShimmerAsyncImage
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.compose.material3.CircularProgressIndicator
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -65,8 +62,35 @@ fun HomeScreen(
     onCartClick: () -> Unit = {},
     cartItemCount: Int = 0
 ) {
+    HomeContent(
+        viewModel = viewModel,
+        onRestaurantClick = onRestaurantClick,
+        onSearchClick = onSearchClick,
+        onProfileClick = onProfileClick,
+        onNotificationsClick = onNotificationsClick,
+        onTabSelected = { tab ->
+            when (tab) {
+                1 -> onCartClick()
+            }
+        },
+        selectedTab = 0,
+        cartItemCount = cartItemCount
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun HomeContent(
+    viewModel: HomeViewModel = hiltViewModel(),
+    onRestaurantClick: (Restaurant) -> Unit = {},
+    onSearchClick: () -> Unit = {},
+    onNotificationsClick: () -> Unit = {},
+    onProfileClick: () -> Unit = {},
+    onTabSelected: (Int) -> Unit = {},
+    selectedTab: Int = 0,
+    cartItemCount: Int = 0
+) {
     val uiState by viewModel.uiState.collectAsState()
-    var selectedTab by remember { mutableIntStateOf(0) }
     val categories = MockData.categories
     
     val lazyListState = rememberLazyListState()
@@ -88,10 +112,7 @@ fun HomeScreen(
             bottomBar = {
                 BottomNavBar(
                     selectedTab = selectedTab,
-                    onTabSelected = { tab ->
-                        selectedTab = tab
-                        if (tab == 1) onCartClick()
-                    },
+                    onTabSelected = onTabSelected,
                     cartBadgeCount = cartItemCount
                 )
             }
@@ -136,10 +157,7 @@ fun HomeScreen(
         bottomBar = {
             BottomNavBar(
                 selectedTab = selectedTab,
-                onTabSelected = { tab ->
-                    selectedTab = tab
-                    if (tab == 1) onCartClick()
-                },
+                onTabSelected = onTabSelected,
                 cartBadgeCount = cartItemCount
             )
         }
@@ -416,6 +434,18 @@ private fun FeaturedRestaurantCard(
     restaurant: Restaurant,
     onClick: () -> Unit
 ) {
+    // Pre-compute values
+    val discountText = remember(restaurant.bestDiscount) {
+        if (restaurant.bestDiscount > 0) "${restaurant.bestDiscount.toInt()}% OFF" else null
+    }
+    val prepTimeText = remember(restaurant.minPreparationTime, restaurant.maxPreparationTime) {
+        "${restaurant.minPreparationTime}-${restaurant.maxPreparationTime} min"
+    }
+    val deliveryText = remember(restaurant.deliveryCost) {
+        if (restaurant.deliveryCost > 0) "S/${"%.2f".format(restaurant.deliveryCost)} envío" else "Envío gratis"
+    }
+    val isFreeDelivery = restaurant.deliveryCost == 0.0
+    
     Column(
         modifier = Modifier
             .width(280.dp)
@@ -436,7 +466,7 @@ private fun FeaturedRestaurantCard(
                 error = painterResource(R.drawable.comidaaa)
             )
             // Discount badge
-            if (restaurant.bestDiscount > 0) {
+            if (discountText != null) {
                 Surface(
                     modifier = Modifier
                         .padding(10.dp)
@@ -445,7 +475,7 @@ private fun FeaturedRestaurantCard(
                     color = PrimaryRed
                 ) {
                     Text(
-                        text = "${restaurant.bestDiscount.toInt()}% OFF",
+                        text = discountText,
                         color = White,
                         fontWeight = FontWeight.Bold,
                         fontSize = 11.sp,
@@ -497,16 +527,16 @@ private fun FeaturedRestaurantCard(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
-                text = "${restaurant.minPreparationTime}-${restaurant.maxPreparationTime} min",
+                text = prepTimeText,
                 style = MaterialTheme.typography.bodySmall,
                 color = TextMedium
             )
             Text("•", color = TextLight, fontSize = 10.sp)
             Text(
-                text = if (restaurant.deliveryCost > 0) "S/${String.format("%.2f", restaurant.deliveryCost)} envío" else "Envío gratis",
+                text = deliveryText,
                 style = MaterialTheme.typography.bodySmall,
-                color = if (restaurant.deliveryCost > 0) TextMedium else Success,
-                fontWeight = if (restaurant.deliveryCost == 0.0) FontWeight.Medium else FontWeight.Normal
+                color = if (isFreeDelivery) Success else TextMedium,
+                fontWeight = if (isFreeDelivery) FontWeight.Medium else FontWeight.Normal
             )
         }
     }
@@ -518,6 +548,18 @@ private fun RestaurantCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    // Pre-compute values
+    val discountText = remember(restaurant.bestDiscount) {
+        if (restaurant.bestDiscount > 0) "${restaurant.bestDiscount.toInt()}% OFF" else null
+    }
+    val prepTimeText = remember(restaurant.minPreparationTime, restaurant.maxPreparationTime) {
+        "${restaurant.minPreparationTime}-${restaurant.maxPreparationTime} min"
+    }
+    val deliveryText = remember(restaurant.deliveryCost) {
+        if (restaurant.deliveryCost > 0) "S/${"%.2f".format(restaurant.deliveryCost)} envío" else "Envío gratis"
+    }
+    val isFreeDelivery = restaurant.deliveryCost == 0.0
+    
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -553,7 +595,7 @@ private fun RestaurantCard(
                 }
             }
             // Discount badge
-            if (restaurant.bestDiscount > 0) {
+            if (discountText != null) {
                 Surface(
                     modifier = Modifier
                         .padding(10.dp)
@@ -562,7 +604,7 @@ private fun RestaurantCard(
                     color = PrimaryRed
                 ) {
                     Text(
-                        text = "${restaurant.bestDiscount.toInt()}% OFF",
+                        text = discountText,
                         color = White,
                         fontWeight = FontWeight.Bold,
                         fontSize = 11.sp,
@@ -614,16 +656,16 @@ private fun RestaurantCard(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
-                text = "${restaurant.minPreparationTime}-${restaurant.maxPreparationTime} min",
+                text = prepTimeText,
                 style = MaterialTheme.typography.bodySmall,
                 color = TextMedium
             )
             Text("•", color = TextLight, fontSize = 10.sp)
             Text(
-                text = if (restaurant.deliveryCost > 0) "S/${String.format("%.2f", restaurant.deliveryCost)} envío" else "Envío gratis",
+                text = deliveryText,
                 style = MaterialTheme.typography.bodySmall,
-                color = if (restaurant.deliveryCost > 0) TextMedium else Success,
-                fontWeight = if (restaurant.deliveryCost == 0.0) FontWeight.Medium else FontWeight.Normal
+                color = if (isFreeDelivery) Success else TextMedium,
+                fontWeight = if (isFreeDelivery) FontWeight.Medium else FontWeight.Normal
             )
         }
     }
@@ -635,108 +677,9 @@ private fun BottomNavBar(
     onTabSelected: (Int) -> Unit,
     cartBadgeCount: Int = 0
 ) {
-    Surface(
-        color = White,
-        shadowElevation = 4.dp,
-        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 12.dp, bottom = 6.dp)
-                .navigationBarsPadding()
-                .padding(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.SpaceAround,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            NavBarItem(
-                selected = selectedTab == 0,
-                onClick = { onTabSelected(0) },
-                icon = if (selectedTab == 0) Icons.Filled.Home else Icons.Outlined.Home,
-                label = "Inicio"
-            )
-            NavBarItem(
-                selected = selectedTab == 1,
-                onClick = { onTabSelected(1) },
-                icon = if (selectedTab == 1) Icons.Filled.ShoppingCart else Icons.Outlined.ShoppingCart,
-                label = "Carrito",
-                badgeCount = if (cartBadgeCount > 0) cartBadgeCount else null
-            )
-            NavBarItem(
-                selected = selectedTab == 2,
-                onClick = { onTabSelected(2) },
-                icon = Icons.Outlined.FavoriteBorder,
-                label = "Favoritos"
-            )
-            NavBarItem(
-                selected = selectedTab == 3,
-                onClick = { onTabSelected(3) },
-                icon = if (selectedTab == 3) Icons.Filled.Person else Icons.Outlined.Person,
-                label = "Perfil"
-            )
-        }
-    }
-}
-
-@Composable
-private fun NavBarItem(
-    selected: Boolean,
-    onClick: () -> Unit,
-    icon: ImageVector,
-    label: String,
-    badgeCount: Int? = null
-) {
-    val interactionSource = remember { MutableInteractionSource() }
-    
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = Modifier
-            .height(56.dp)
-            .clickable(
-                interactionSource = interactionSource,
-                indication = ripple(
-                    bounded = false,
-                    radius = 36.dp,
-                    color = PrimaryRed.copy(alpha = 0.5f)
-                ),
-                onClick = onClick
-            )
-            .padding(horizontal = 16.dp)
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Box {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = label,
-                    tint = if (selected) PrimaryRed else TextMedium,
-                    modifier = Modifier.size(22.dp)
-                )
-                if (badgeCount != null) {
-                    Badge(
-                        containerColor = PrimaryRed,
-                        modifier = Modifier
-                            .align(Alignment.TopEnd)
-                            .offset(x = 6.dp, y = (-4).dp)
-                    ) {
-                        Text(
-                            text = badgeCount.toString(),
-                            color = White,
-                            fontSize = 9.sp
-                        )
-                    }
-                }
-            }
-            Spacer(Modifier.height(2.dp))
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelSmall,
-                fontSize = 10.sp,
-                color = if (selected) PrimaryRed else TextMedium,
-                fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal
-            )
-        }
-    }
+    BottomNavigation(
+        selectedTab = selectedTab,
+        onTabSelected = onTabSelected,
+        cartBadgeCount = cartBadgeCount
+    )
 }

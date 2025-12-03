@@ -56,7 +56,7 @@ fun ShimmerBox(
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(cornerRadius))
-            .background(shimmerBrush())
+            .background(Color(0xFFE0E0E0))
     )
 }
 
@@ -89,7 +89,7 @@ fun ShimmerAsyncImage(
             Box(
                 modifier = Modifier
                     .matchParentSize()
-                    .background(shimmerBrush())
+                    .background(Color(0xFFE0E0E0))
             )
         }
     }

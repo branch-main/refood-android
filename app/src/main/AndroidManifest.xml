@@ -65,5 +65,17 @@
             android:name=".presentation.cart.CartActivity"
             android:exported="false"
             android:theme="@style/Theme.ReFood" />
+        <activity
+            android:name=".presentation.profile.OrderDetailActivity"
+            android:exported="false"
+            android:theme="@style/Theme.ReFood" />
+        <activity
+            android:name=".presentation.legal.TermsActivity"
+            android:exported="false"
+            android:theme="@style/Theme.ReFood" />
+        <activity
+            android:name=".presentation.legal.PrivacyActivity"
+            android:exported="false"
+            android:theme="@style/Theme.ReFood" />
     </application>
 </manifest>

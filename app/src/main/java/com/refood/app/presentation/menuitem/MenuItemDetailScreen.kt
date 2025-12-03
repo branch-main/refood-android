@@ -132,8 +132,8 @@ fun MenuItemDetailScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .background(OffWhite),
-            contentPadding = PaddingValues(bottom = 140.dp)
+                .background(White),
+            contentPadding = PaddingValues(bottom = 160.dp)
         ) {
             // Hero Image
             item {
@@ -267,7 +267,7 @@ private fun HeroImage(
                 .height(28.dp)
                 .align(Alignment.BottomCenter)
                 .background(
-                    OffWhite,
+                    White,
                     RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
                 )
         )
@@ -279,7 +279,7 @@ private fun ProductInfoSection(menuItem: MenuItem) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(OffWhite)
+            .background(White)
             .padding(horizontal = 20.dp)
     ) {
         // Discount badge
@@ -368,143 +368,141 @@ private fun OptionSection(
         label = "arrow"
     )
     
-    Surface(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 6.dp),
-        shape = RoundedCornerShape(16.dp),
-        color = White
+            .padding(horizontal = 20.dp, vertical = 8.dp)
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp)
+        // Header - clickable to expand/collapse
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null
+                ) { isExpanded = !isExpanded },
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            // Header - clickable to expand/collapse
+            Text(
+                text = option.name,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = TextDark,
+                modifier = Modifier.weight(1f)
+            )
+            
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null
-                    ) { isExpanded = !isExpanded },
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = option.name,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = TextDark,
-                    modifier = Modifier.weight(1f)
-                )
-                
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    // Status badge
-                    if (selectedCount > 0 && minReached) {
-                        Surface(
-                            color = Success.copy(alpha = 0.1f),
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            Text(
-                                text = if (isMulti) "Seleccionado ($selectedCount/${option.maxChoices})" else "Seleccionado",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = Success,
-                                fontWeight = FontWeight.Medium,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
-                            )
-                        }
-                    } else if (isRequired && !minReached) {
-                        Surface(
-                            color = LightGray,
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            Text(
-                                text = if (isMulti) "Obligatorio ($selectedCount/${option.minChoices.coerceAtLeast(1)})" else "Obligatorio",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = TextMedium,
-                                fontWeight = FontWeight.Medium,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
-                            )
-                        }
-                    }
-                    
-                    // Arrow icon
+                // Status badge
+                if (selectedCount > 0 && minReached) {
                     Surface(
-                        shape = CircleShape,
-                        color = LightGray
+                        color = Success.copy(alpha = 0.1f),
+                        shape = RoundedCornerShape(12.dp)
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.KeyboardArrowDown,
-                            contentDescription = if (isExpanded) "Colapsar" else "Expandir",
-                            tint = TextMedium,
-                            modifier = Modifier
-                                .padding(4.dp)
-                                .size(20.dp)
-                                .graphicsLayer { rotationZ = arrowRotation }
+                        Text(
+                            text = if (isMulti) "Seleccionado ($selectedCount/${option.maxChoices})" else "Seleccionado",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Success,
+                            fontWeight = FontWeight.Medium,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                        )
+                    }
+                } else if (isRequired && !minReached) {
+                    Surface(
+                        color = LightGray,
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Text(
+                            text = if (isMulti) "Obligatorio ($selectedCount/${option.minChoices.coerceAtLeast(1)})" else "Obligatorio",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = TextMedium,
+                            fontWeight = FontWeight.Medium,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
                         )
                     }
                 }
-            }
-            
-            // Expandable content
-            AnimatedVisibility(
-                visible = isExpanded,
-                enter = expandVertically(
-                    animationSpec = tween(250),
-                    expandFrom = Alignment.Top
-                ) + fadeIn(animationSpec = tween(200)),
-                exit = shrinkVertically(
-                    animationSpec = tween(200),
-                    shrinkTowards = Alignment.Top
-                ) + fadeOut(animationSpec = tween(150))
-            ) {
-                Column {
-                    Spacer(Modifier.height(4.dp))
-                    
-                    // Subtitle
-                    Text(
-                        text = if (isMulti) "Selecciona hasta ${option.maxChoices} opciones" else "Selecciona una opción",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = TextMedium
+                
+                // Arrow icon
+                Surface(
+                    shape = CircleShape,
+                    color = LightGray
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.KeyboardArrowDown,
+                        contentDescription = if (isExpanded) "Colapsar" else "Expandir",
+                        tint = TextMedium,
+                        modifier = Modifier
+                            .padding(4.dp)
+                            .size(20.dp)
+                            .graphicsLayer { rotationZ = arrowRotation }
                     )
-                    
-                    // Validation error
-                    AnimatedVisibility(
-                        visible = validationError != null,
-                        enter = fadeIn() + slideInVertically(),
-                        exit = fadeOut() + slideOutVertically()
-                    ) {
-                        Text(
-                            text = validationError ?: "",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = Error,
-                            modifier = Modifier.padding(top = 4.dp)
-                        )
-                    }
-                    
-                    Spacer(Modifier.height(12.dp))
-                    
-                    // Choices
-                    option.choices.forEachIndexed { index, choice ->
-                        if (index > 0) {
-                            HorizontalDivider(
-                                color = LightGray,
-                                modifier = Modifier.padding(vertical = 4.dp)
-                            )
-                        }
-                        
-                        ChoiceItem(
-                            choice = choice,
-                            isSelected = isChoiceSelected(choice.id),
-                            isSingleSelection = option.maxChoices == 1,
-                            onClick = { if (choice.isAvailable) onToggleChoice(choice) }
-                        )
-                    }
                 }
             }
         }
+        
+        // Expandable content
+        AnimatedVisibility(
+            visible = isExpanded,
+            enter = expandVertically(
+                animationSpec = tween(250),
+                expandFrom = Alignment.Top
+            ) + fadeIn(animationSpec = tween(200)),
+            exit = shrinkVertically(
+                animationSpec = tween(200),
+                shrinkTowards = Alignment.Top
+            ) + fadeOut(animationSpec = tween(150))
+        ) {
+            Column {
+                Spacer(Modifier.height(4.dp))
+                
+                // Subtitle
+                Text(
+                    text = if (isMulti) "Selecciona hasta ${option.maxChoices} opciones" else "Selecciona una opción",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextMedium
+                )
+                
+                // Validation error
+                AnimatedVisibility(
+                    visible = validationError != null,
+                    enter = fadeIn() + slideInVertically(),
+                    exit = fadeOut() + slideOutVertically()
+                ) {
+                    Text(
+                        text = validationError ?: "",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Error,
+                        modifier = Modifier.padding(top = 4.dp)
+                    )
+                }
+                
+                Spacer(Modifier.height(12.dp))
+                
+                // Choices
+                option.choices.forEachIndexed { index, choice ->
+                    if (index > 0) {
+                        HorizontalDivider(
+                            color = LightGray,
+                            modifier = Modifier.padding(vertical = 4.dp)
+                        )
+                    }
+                    
+                    ChoiceItem(
+                        choice = choice,
+                        isSelected = isChoiceSelected(choice.id),
+                        isSingleSelection = option.maxChoices == 1,
+                        onClick = { if (choice.isAvailable) onToggleChoice(choice) }
+                    )
+                }
+            }
+        }
+        
+        Spacer(Modifier.height(8.dp))
+        
+        HorizontalDivider(color = LightGray)
     }
 }
 
@@ -643,55 +641,49 @@ private fun SpecialInstructionsSection(
     value: String,
     onValueChange: (String) -> Unit
 ) {
-    Surface(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 6.dp),
-        shape = RoundedCornerShape(16.dp),
-        color = White
+            .padding(horizontal = 20.dp, vertical = 8.dp)
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp)
-        ) {
-            Text(
-                text = "Instrucciones especiales",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = TextDark
-            )
-            
-            Spacer(Modifier.height(4.dp))
-            
-            Text(
-                text = "Alergias, preferencias o indicaciones adicionales",
-                style = MaterialTheme.typography.bodySmall,
-                color = TextMedium
-            )
-            
-            Spacer(Modifier.height(12.dp))
-            
-            OutlinedTextField(
-                value = value,
-                onValueChange = onValueChange,
-                modifier = Modifier.fillMaxWidth(),
-                placeholder = {
-                    Text(
-                        text = "Ej: Sin cebolla, extra salsa...",
-                        color = TextLight
-                    )
-                },
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = PrimaryRed,
-                    unfocusedBorderColor = MediumGray,
-                    cursorColor = PrimaryRed,
-                    focusedContainerColor = Color.Transparent,
-                    unfocusedContainerColor = Color.Transparent
-                ),
-                shape = RoundedCornerShape(12.dp),
-                minLines = 2,
-                maxLines = 4
-            )
-        }
+        Text(
+            text = "Notas especiales",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = TextDark
+        )
+        
+        Spacer(Modifier.height(4.dp))
+        
+        Text(
+            text = "Alergias, preferencias o indicaciones adicionales",
+            style = MaterialTheme.typography.bodySmall,
+            color = TextMedium
+        )
+        
+        Spacer(Modifier.height(12.dp))
+        
+        OutlinedTextField(
+            value = value,
+            onValueChange = onValueChange,
+            modifier = Modifier.fillMaxWidth(),
+            placeholder = {
+                Text(
+                    text = "Ej: Sin cebolla, extra salsa...",
+                    color = TextLight
+                )
+            },
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = PrimaryRed,
+                unfocusedBorderColor = MediumGray,
+                cursorColor = PrimaryRed,
+                focusedContainerColor = Color.Transparent,
+                unfocusedContainerColor = Color.Transparent
+            ),
+            shape = RoundedCornerShape(12.dp),
+            minLines = 2,
+            maxLines = 4
+        )
     }
 }
 
@@ -705,71 +697,97 @@ private fun BottomActionBar(
     onAddToCart: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val priceText = remember(totalPrice) { "S/${"%.2f".format(totalPrice)}" }
+    val productText = remember(quantity) { 
+        if (quantity == 1) "1 producto" else "$quantity productos" 
+    }
+    
     Surface(
         modifier = modifier.fillMaxWidth(),
         color = White,
-        shadowElevation = 20.dp,
-        tonalElevation = 0.dp,
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+        shadowElevation = 16.dp
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(horizontal = 20.dp, vertical = 18.dp)
+                .padding(horizontal = 20.dp, vertical = 16.dp)
         ) {
+            // Row 1: Product count and price
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Quantity selector
+                Text(
+                    text = productText,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Medium,
+                    color = TextDark
+                )
+                Text(
+                    text = priceText,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = TextDark
+                )
+            }
+            
+            Spacer(Modifier.height(12.dp))
+            
+            // Row 2: Quantity selector and Add button
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // Quantity selector - rounded full, grey background
                 Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = LightGray,
-                    tonalElevation = 0.dp
+                    shape = RoundedCornerShape(50),
+                    color = LightGray
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.padding(6.dp)
+                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)
                     ) {
+                        // Minus button
                         Surface(
                             onClick = { if (quantity > 1) onDecrementQuantity() },
-                            shape = RoundedCornerShape(10.dp),
-                            color = if (quantity > 1) White else LightGray,
-                            shadowElevation = if (quantity > 1) 1.dp else 0.dp,
-                            modifier = Modifier.size(44.dp)
+                            shape = CircleShape,
+                            color = if (quantity > 1) White else Color.Transparent,
+                            modifier = Modifier.size(36.dp)
                         ) {
                             Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
                                 Text(
                                     text = "−",
-                                    style = MaterialTheme.typography.titleLarge,
+                                    style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = if (quantity > 1) TextDark else TextLight
                                 )
                             }
                         }
                         
+                        // Quantity text
                         Text(
                             text = quantity.toString(),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = FontWeight.SemiBold,
                             color = TextDark,
-                            modifier = Modifier.widthIn(min = 44.dp),
+                            modifier = Modifier.widthIn(min = 32.dp),
                             textAlign = androidx.compose.ui.text.style.TextAlign.Center
                         )
                         
+                        // Plus button
                         Surface(
                             onClick = { if (quantity < 99) onIncrementQuantity() },
-                            shape = RoundedCornerShape(10.dp),
+                            shape = CircleShape,
                             color = White,
-                            shadowElevation = 1.dp,
-                            modifier = Modifier.size(44.dp)
+                            modifier = Modifier.size(36.dp)
                         ) {
                             Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
                                 Text(
                                     text = "+",
-                                    style = MaterialTheme.typography.titleLarge,
+                                    style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = TextDark
                                 )
@@ -778,30 +796,28 @@ private fun BottomActionBar(
                     }
                 }
                 
-                Spacer(Modifier.width(16.dp))
-                
-                // Add to cart button
+                // Add button - fills remaining space, rounded full, primary color
                 Button(
                     onClick = onAddToCart,
                     enabled = canAddToCart,
                     modifier = Modifier
                         .weight(1f)
-                        .height(56.dp),
-                    shape = RoundedCornerShape(16.dp),
+                        .height(44.dp),
+                    shape = RoundedCornerShape(50),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = PrimaryRed,
                         disabledContainerColor = MediumGray
                     ),
                     elevation = ButtonDefaults.buttonElevation(
-                        defaultElevation = 4.dp,
-                        pressedElevation = 2.dp,
+                        defaultElevation = 0.dp,
+                        pressedElevation = 0.dp,
                         disabledElevation = 0.dp
                     )
                 ) {
                     Text(
-                        text = "Agregar • S/${String.format("%.2f", totalPrice)}",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
+                        text = "Agregar",
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = FontWeight.SemiBold,
                         color = White
                     )
                 }
@@ -815,7 +831,7 @@ fun MenuItemDetailSkeleton() {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(OffWhite)
+            .background(White)
     ) {
         // Hero image skeleton
         ShimmerBox(

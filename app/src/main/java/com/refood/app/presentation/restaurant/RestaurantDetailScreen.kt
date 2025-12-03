@@ -128,6 +128,13 @@ fun RestaurantDetailScreen(
         derivedStateOf { lazyListState.firstVisibleItemIndex > 0 }
     }
     
+    // Pre-compute filtered items to avoid recalculation during scroll
+    val groupedMenuItems = remember(menuItems, menuCategories) {
+        menuCategories.associateWith { category ->
+            menuItems.filter { it.categoryId == category.id && it.isAvailable }
+        }.filterValues { it.isNotEmpty() }
+    }
+    
     // Bottom sheet for restaurant info
     if (showInfoSheet) {
         RestaurantInfoBottomSheet(
@@ -173,16 +180,13 @@ fun RestaurantDetailScreen(
             }
             
             // Menu Items grouped by category
-            menuCategories.forEach { category ->
-                val categoryItems = menuItems.filter { it.categoryId == category.id && it.isAvailable }
-                if (categoryItems.isNotEmpty()) {
-                    items(categoryItems, key = { it.id }) { menuItem ->
-                        MenuItemCard(
-                            menuItem = menuItem,
-                            onClick = { onMenuItemClick(menuItem) },
-                            modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp)
-                        )
-                    }
+            groupedMenuItems.forEach { (category, categoryItems) ->
+                items(categoryItems, key = { it.id }) { menuItem ->
+                    MenuItemCard(
+                        menuItem = menuItem,
+                        onClick = { onMenuItemClick(menuItem) },
+                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp)
+                    )
                 }
             }
             
@@ -355,57 +359,92 @@ private fun RestaurantInfo(
             color = TextMedium
         )
         
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(16.dp))
         
+        // Info chips row
         Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            // Rating
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    Icons.Filled.Star,
-                    contentDescription = null,
-                    tint = Color(0xFFFFB800),
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(Modifier.width(4.dp))
-                Text(
-                    text = "${restaurant.rating}",
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = TextDark
-                )
-                Text(
-                    text = " (${restaurant.totalReviews})",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = TextMedium
-                )
+            // Rating chip
+            Surface(
+                shape = RoundedCornerShape(8.dp),
+                color = Color(0xFFFFF8E1)
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        Icons.Filled.Star,
+                        contentDescription = null,
+                        tint = Color(0xFFFFB800),
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(Modifier.width(4.dp))
+                    Text(
+                        text = "${restaurant.rating}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = TextDark
+                    )
+                    Text(
+                        text = " (${restaurant.totalReviews})",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TextMedium
+                    )
+                }
             }
             
-            // Prep time
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = Icons.Outlined.AccessTime,
-                    contentDescription = null,
-                    tint = TextMedium,
-                    modifier = Modifier.size(16.dp)
-                )
-                Spacer(Modifier.width(4.dp))
-                Text(
-                    text = "${restaurant.minPreparationTime}-${restaurant.maxPreparationTime} min",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = TextMedium
-                )
+            // Prep time chip
+            Surface(
+                shape = RoundedCornerShape(8.dp),
+                color = LightGray
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.AccessTime,
+                        contentDescription = null,
+                        tint = TextMedium,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(Modifier.width(4.dp))
+                    Text(
+                        text = "${restaurant.minPreparationTime}-${restaurant.maxPreparationTime} min",
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.Medium,
+                        color = TextDark
+                    )
+                }
             }
             
-            // Delivery cost
-            Text(
-                text = if (restaurant.deliveryCost > 0) "S/${String.format("%.2f", restaurant.deliveryCost)} envío" else "Envío gratis",
-                style = MaterialTheme.typography.bodySmall,
-                color = if (restaurant.deliveryCost > 0) TextMedium else Success,
-                fontWeight = if (restaurant.deliveryCost == 0.0) FontWeight.Medium else FontWeight.Normal
-            )
+            // Delivery cost chip
+            Surface(
+                shape = RoundedCornerShape(8.dp),
+                color = if (restaurant.deliveryCost == 0.0) Success.copy(alpha = 0.1f) else LightGray
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.DeliveryDining,
+                        contentDescription = null,
+                        tint = if (restaurant.deliveryCost == 0.0) Success else TextMedium,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(Modifier.width(4.dp))
+                    Text(
+                        text = if (restaurant.deliveryCost > 0) "S/${"%.2f".format(restaurant.deliveryCost)}" else "Gratis",
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.Medium,
+                        color = if (restaurant.deliveryCost == 0.0) Success else TextDark
+                    )
+                }
+            }
         }
         
         Spacer(Modifier.height(8.dp))
@@ -482,6 +521,18 @@ private fun MenuItemCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    // Pre-compute formatted strings
+    val priceText = remember(menuItem.price) { "S/${"%.2f".format(menuItem.price)}" }
+    val discountInfo = remember(menuItem.price, menuItem.discountedPrice) {
+        menuItem.discountedPrice?.let { discounted ->
+            Triple(
+                "S/${"%.2f".format(discounted)}",
+                ((menuItem.price - discounted) / menuItem.price * 100).toInt(),
+                priceText
+            )
+        }
+    }
+    
     Surface(
         modifier = modifier
             .fillMaxWidth()
@@ -530,16 +581,15 @@ private fun MenuItemCard(
                     verticalAlignment = Alignment.Bottom,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    if (menuItem.discountedPrice != null) {
-                        val discount = ((menuItem.price - menuItem.discountedPrice) / menuItem.price * 100).toInt()
+                    if (discountInfo != null) {
                         Text(
-                            text = "S/${String.format("%.2f", menuItem.discountedPrice)}",
+                            text = discountInfo.first,
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = PrimaryRed
                         )
                         Text(
-                            text = "S/${String.format("%.2f", menuItem.price)}",
+                            text = discountInfo.third,
                             style = MaterialTheme.typography.bodySmall,
                             color = TextLight,
                             textDecoration = TextDecoration.LineThrough
@@ -549,7 +599,7 @@ private fun MenuItemCard(
                             color = PrimaryRed.copy(alpha = 0.1f)
                         ) {
                             Text(
-                                text = "-$discount%",
+                                text = "-${discountInfo.second}%",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = PrimaryRed,
                                 fontWeight = FontWeight.Bold,
@@ -558,7 +608,7 @@ private fun MenuItemCard(
                         }
                     } else {
                         Text(
-                            text = "S/${String.format("%.2f", menuItem.price)}",
+                            text = priceText,
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = TextDark
